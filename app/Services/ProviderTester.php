@@ -1,0 +1,285 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Services;
+
+use App\Repositories\ModelRepository;
+use App\Repositories\ProviderKeyRepository;
+use App\Repositories\ProviderRepository;
+use App\Services\Gateway\AdapterFactory;
+use App\Services\Gateway\CurlHttpClient;
+use App\Services\Gateway\ErrorClassifier;
+use App\Services\Gateway\HealthManager;
+use App\Services\Gateway\HttpClientInterface;
+use App\Services\Gateway\ProviderConfigurationException;
+use App\Support\Settings;
+
+/** تست سریع اتصال سرویس‌دهنده و مدل از داخل پنل مدیریت */
+final class ProviderTester
+{
+    /**
+     * @return array{ok:bool, message:string, latency_ms:int, models_count:int, details:array<int,array<string,mixed>>}
+     */
+    public static function testProvider(int $providerId, ?HttpClientInterface $http = null): array
+    {
+        $http ??= new CurlHttpClient();
+        $provider = ProviderRepository::find($providerId);
+        if ($provider === null) {
+            return self::result(false, 'سرویس‌دهنده یافت نشد.', 0);
+        }
+        if ((int) $provider['is_active'] !== 1) {
+            return self::result(false, 'این سرویس‌دهنده غیرفعال است. ابتدا آن را فعال کنید.', 0);
+        }
+
+        $keys = ProviderKeyRepository::forProvider($providerId, true);
+        if ($keys === []) {
+            return self::result(false, 'هیچ کلید API فعالی برای این سرویس‌دهنده ثبت نشده است.', 0);
+        }
+
+        $details = [];
+        $anySuccess = false;
+        $modelsCount = 0;
+
+        foreach (array_slice($keys, 0, 3) as $keyRow) {
+            $adapter = AdapterFactory::make((string) $provider['driver_type']);
+            $merged = AdapterFactory::mergeProviderExtra($provider, $keyRow);
+            $startedAt = microtime(true);
+            $latency = 0;
+
+            if ($adapter->isLocal()) {
+                $anySuccess = true;
+                $details[] = ['key' => $keyRow['label'], 'ok' => true, 'message' => 'سرویس‌دهنده دمو آماده است.', 'latency_ms' => 1];
+                continue;
+            }
+
+            $apiKey = ProviderKeyRepository::plainKey($keyRow);
+            if ($apiKey === null || $apiKey === '') {
+                ProviderKeyRepository::markDisabled((int) $keyRow['id'], null, 'کلید قابل رمزگشایی نبود.');
+                $details[] = ['key' => $keyRow['label'], 'ok' => false, 'message' => 'کلید قابل رمزگشایی نیست.', 'latency_ms' => 0];
+                continue;
+            }
+
+            try {
+                $modelsRequest = $adapter->prepareModelsList($merged, $keyRow, $apiKey);
+            } catch (ProviderConfigurationException $exception) {
+                $details[] = ['key' => $keyRow['label'], 'ok' => false, 'message' => $exception->getMessage(), 'latency_ms' => 0];
+                continue;
+            }
+
+            if ($modelsRequest !== null) {
+                $response = $http->get($modelsRequest->url, $modelsRequest->headers, [
+                    'connect_timeout' => (int) Settings::get('connect_timeout', '5'),
+                    'timeout' => 20,
+                ]);
+                $latency = (int) round((microtime(true) - $startedAt) * 1000);
+
+                if ($response->isSuccess()) {
+                    $list = $adapter->parseModelsList($response->json() ?? []);
+                    if ($list !== []) {
+                        $modelsCount = max($modelsCount, count($list));
+                        $anySuccess = true;
+                        ProviderKeyRepository::markHealthy((int) $keyRow['id']);
+                        HealthManager::resetProvider($providerId);
+                        $details[] = [
+                            'key' => $keyRow['label'],
+                            'ok' => true,
+                            'message' => 'اتصال برقرار است؛ ' . fa_digits((string) count($list)) . ' مدل در دسترس است.',
+                            'latency_ms' => $latency,
+                        ];
+                        continue;
+                    }
+                }
+
+                $classification = ErrorClassifier::classify($response);
+                if ($response->status === 404 || $response->status === 405) {
+                    // برخی سرویس‌دهنده‌ها لیست مدل ندارند؛ به تست چت می‌رویم.
+                } else {
+                    HealthManager::apply($classification, ['id' => 0, 'provider_id' => $providerId], $keyRow);
+                    $details[] = [
+                        'key' => $keyRow['label'],
+                        'ok' => false,
+                        'message' => $classification['message'],
+                        'latency_ms' => $latency,
+                    ];
+                    continue;
+                }
+            }
+
+            // تست با یک درخواست چت کوتاه
+            $model = self::firstModel($providerId);
+            if ($model === null) {
+                $details[] = [
+                    'key' => $keyRow['label'],
+                    'ok' => false,
+                    'message' => 'مدلی برای این سرویس‌دهنده ثبت نشده است؛ ابتدا مدل اضافه کنید.',
+                    'latency_ms' => 0,
+                ];
+                continue;
+            }
+
+            $payload = [
+                'model' => $model['model_code'],
+                '_model_code' => $model['model_code'],
+                'messages' => [['role' => 'user', 'content' => 'سلام، این یک تست اتصال است. فقط بگو «سالم».']],
+                'max_tokens' => 16,
+                'stream' => false,
+            ];
+
+            $attemptStarted = microtime(true);
+            try {
+                $prepared = $adapter->prepare($merged, $keyRow, $apiKey, $payload);
+            } catch (ProviderConfigurationException $exception) {
+                $details[] = ['key' => $keyRow['label'], 'ok' => false, 'message' => $exception->getMessage(), 'latency_ms' => 0];
+                continue;
+            }
+
+            $response = $http->post($prepared->url, $prepared->headers, $prepared->bodyJson(), [
+                'connect_timeout' => (int) Settings::get('connect_timeout', '5'),
+                'timeout' => 30,
+            ]);
+            $latency = (int) round((microtime(true) - $attemptStarted) * 1000);
+
+            if ($response->isSuccess() && $response->json() !== null) {
+                $result = $adapter->parseResponse($response->json() ?? []);
+                if (!$result->isEmpty()) {
+                    $anySuccess = true;
+                    ProviderKeyRepository::markHealthy((int) $keyRow['id']);
+                    ModelRepository::markHealthy((int) $model['id']);
+                    HealthManager::resetProvider($providerId);
+                    $details[] = [
+                        'key' => $keyRow['label'],
+                        'ok' => true,
+                        'message' => 'اتصال برقرار است. پاسخ: ' . mb_substr($result->content, 0, 80),
+                        'latency_ms' => $latency,
+                    ];
+                    continue;
+                }
+            }
+
+            $classification = ErrorClassifier::classify($response);
+            HealthManager::apply($classification, ['id' => (int) $model['id'], 'provider_id' => $providerId], $keyRow);
+            $details[] = [
+                'key' => $keyRow['label'],
+                'ok' => false,
+                'message' => $classification['message'],
+                'latency_ms' => $latency,
+            ];
+        }
+
+        $message = $anySuccess
+            ? 'اتصال سرویس‌دهنده برقرار است.'
+            : 'اتصال برقرار نشد. پیام خطای کلیدها را بررسی کنید.';
+
+        return self::result($anySuccess, $message, 0, $modelsCount, $details);
+    }
+
+    /**
+     * @return array{ok:bool, message:string, latency_ms:int, content:string, status:int}
+     */
+    public static function testModel(int $modelId, ?HttpClientInterface $http = null): array
+    {
+        $http ??= new CurlHttpClient();
+        $model = ModelRepository::find($modelId);
+        if ($model === null) {
+            return ['ok' => false, 'message' => 'مدل یافت نشد.', 'latency_ms' => 0, 'content' => '', 'status' => 0];
+        }
+
+        $keys = ProviderKeyRepository::forProvider((int) $model['provider_id'], true);
+        if ($keys === []) {
+            return ['ok' => false, 'message' => 'برای سرویس‌دهنده این مدل، کلید فعالی ثبت نشده است.', 'latency_ms' => 0, 'content' => '', 'status' => 0];
+        }
+
+        $adapter = AdapterFactory::make((string) $model['driver_type']);
+        $keyRow = $keys[0];
+        $provider = AdapterFactory::mergeProviderExtra($model, $keyRow);
+
+        if ($adapter->isLocal()) {
+            $result = $adapter->respond([
+                'messages' => [['role' => 'user', 'content' => 'تست مدل دمو']],
+                '_model_code' => $model['model_code'],
+            ]);
+            ModelRepository::markHealthy($modelId);
+            ProviderKeyRepository::markHealthy((int) $keyRow['id']);
+            return ['ok' => true, 'message' => 'مدل دمو آماده است.', 'latency_ms' => 1, 'content' => $result->content, 'status' => 200];
+        }
+
+        $apiKey = ProviderKeyRepository::plainKey($keyRow);
+        if ($apiKey === null || $apiKey === '') {
+            return ['ok' => false, 'message' => 'کلید API قابل رمزگشایی نیست.', 'latency_ms' => 0, 'content' => '', 'status' => 0];
+        }
+
+        $startedAt = microtime(true);
+        try {
+            $prepared = $adapter->prepare($provider, $keyRow, $apiKey, [
+                'model' => $model['model_code'],
+                '_model_code' => $model['model_code'],
+                'messages' => [['role' => 'user', 'content' => 'سلام! فقط بنویس «سالم».']],
+                'max_tokens' => 24,
+                'stream' => false,
+            ]);
+        } catch (ProviderConfigurationException $exception) {
+            return ['ok' => false, 'message' => $exception->getMessage(), 'latency_ms' => 0, 'content' => '', 'status' => 0];
+        }
+
+        $response = $http->post($prepared->url, $prepared->headers, $prepared->bodyJson(), [
+            'connect_timeout' => (int) Settings::get('connect_timeout', '5'),
+            'timeout' => 30,
+        ]);
+        $latency = (int) round((microtime(true) - $startedAt) * 1000);
+
+        if ($response->isSuccess() && !isset($response->json()['error'])) {
+            $result = $adapter->parseResponse($response->json() ?? []);
+            if (!$result->isEmpty()) {
+                ModelRepository::markHealthy($modelId);
+                ProviderKeyRepository::markHealthy((int) $keyRow['id']);
+                HealthManager::resetProvider((int) $model['provider_id']);
+                return [
+                    'ok' => true,
+                    'message' => 'مدل سالم است و پاسخ می‌دهد.',
+                    'latency_ms' => $latency,
+                    'content' => $result->content,
+                    'status' => 200,
+                ];
+            }
+        }
+
+        $classification = ErrorClassifier::classify($response);
+        HealthManager::apply($classification, $model, $keyRow);
+
+        return [
+            'ok' => false,
+            'message' => $classification['message'],
+            'latency_ms' => $latency,
+            'content' => '',
+            'status' => $response->status,
+        ];
+    }
+
+    /** @return array<string, mixed>|null */
+    private static function firstModel(int $providerId): ?array
+    {
+        $models = ModelRepository::allWithProvider();
+        foreach ($models as $model) {
+            if ((int) $model['provider_id'] === $providerId) {
+                return $model;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * @param array<int, array<string, mixed>> $details
+     * @return array{ok:bool, message:string, latency_ms:int, models_count:int, details:array<int,array<string,mixed>>}
+     */
+    private static function result(bool $ok, string $message, int $latency, int $modelsCount = 0, array $details = []): array
+    {
+        return [
+            'ok' => $ok,
+            'message' => $message,
+            'latency_ms' => $latency,
+            'models_count' => $modelsCount,
+            'details' => $details,
+        ];
+    }
+}
