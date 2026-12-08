@@ -1,0 +1,22 @@
+# وابستگی‌های توسعه (فقط برای بیلد CSS/فونت لازم است)
+/node_modules
+
+# فایل‌های محلی و حساس
+/.env
+/config/local.php
+/config/provider-keys.local.php
+/storage/*.sqlite
+/storage/*.sqlite-journal
+/storage/*.sqlite-wal
+/storage/*.sqlite-shm
+/storage/keys/
+/storage/logs/*.log
+/storage/cache/*
+!/storage/cache/.gitkeep
+!/storage/logs/.gitkeep
+!/storage/keys/.gitkeep
+
+# خروجی‌های موقت
+/.tmp
+.DS_Store
+Thumbs.db

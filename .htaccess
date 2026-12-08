@@ -1,0 +1,8 @@
+# اگر Document Root را روی پوشه public تنظیم کرده‌اید، این فایل استفاده نمی‌شود.
+# این نسخه برای هاست‌هایی است که ریشه پروژه را به وب متصل کرده‌اند:
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(app|config|database|storage|docs|resources|bin|tests)(/|$) - [F,L]
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
