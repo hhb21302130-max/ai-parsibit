@@ -43,6 +43,7 @@ use App\Support\Db;
 use App\Support\Installer;
 use App\Support\Jalali;
 use App\Support\Session;
+use App\Support\QuotaInfo;
 use App\Support\Settings;
 use App\Support\Validator;
 
@@ -383,7 +384,7 @@ test('مسیرهای کوتاه پنل به مسیرهای اصلی هدایت �
     $admin = UserRepository::findByMobile('09120000000');
     check($admin !== null, 'مدیر پیدا نشد');
     Auth::login($admin, false);
-    $adminRoutes = ['/sites' => '/panel/providers', '/models' => '/panel/models', '/logs' => '/panel/logs', '/users' => '/panel/users', '/settings' => '/panel/settings'];
+    $adminRoutes = ['/sites' => '/panel/providers', '/models' => '/panel/models', '/logs' => '/panel/logs', '/users' => '/panel/users', '/settings' => '/panel/settings', '/quotas' => '/panel/quota'];
     foreach ($adminRoutes as $from => $to) {
         $response = http('GET', $from);
         same(302, $response->status, $from);
@@ -428,7 +429,7 @@ test('ساخت و ابطال کلید API از پنل کاربر', function (): 
 });
 
 test('صفحات مدیریت برای کاربر عادی ممنوع است', function (): void {
-    foreach (['/panel/providers', '/panel/models', '/panel/users', '/panel/settings'] as $path) {
+    foreach (['/panel/providers', '/panel/models', '/panel/users', '/panel/settings', '/panel/quota'] as $path) {
         $response = http('GET', $path);
         same(403, $response->status, $path);
     }
@@ -700,7 +701,7 @@ test('داشبورد مدیریت و صفحات ادمین باز می‌شون�
     same(200, $dashboard->status, $dashboard->body);
     contains('نمای کلی سامانه', $dashboard->body);
 
-    foreach (['/panel/providers', '/panel/providers/create', '/panel/providers/import', '/panel/models', '/panel/models/create', '/panel/categories', '/panel/categories/create', '/panel/logs', '/panel/users', '/panel/users/create', '/panel/settings', '/panel/profile', '/panel/password'] as $path) {
+    foreach (['/panel/providers', '/panel/providers/create', '/panel/providers/import', '/panel/models', '/panel/models/create', '/panel/categories', '/panel/categories/create', '/panel/quota', '/panel/logs', '/panel/users', '/panel/users/create', '/panel/settings', '/panel/profile', '/panel/password'] as $path) {
         $response = http('GET', $path);
         same(200, $response->status, $path . ' → ' . mb_substr(strip_tags($response->body), 0, 300));
     }
@@ -800,6 +801,43 @@ test('مودال اطلاعات مدل و راهنمای اولویت دسته �
     contains('پشتیبانی از استریم پاسخ (SSE)', $settings->body);
     contains('پله‌های Cooldown خطای ۵xx (دقیقه)', $settings->body);
     contains('یعنی اگر مدل اول پاسخ نداد', $settings->body);
+});
+
+test('صفحه سهمیه و مصرف و مودال سهمیه مدل نمایش داده می‌شود', function (): void {
+    Auth::logout();
+    Installer::ensureAdmin('09120000000', 'AdminPass123');
+    $admin = UserRepository::findByMobile('09120000000');
+    check($admin !== null, 'مدیر پیدا نشد');
+    Auth::login($admin, false);
+
+    $page = http('GET', '/panel/quota');
+    same(200, $page->status, mb_substr(strip_tags($page->body), 0, 300));
+    contains('سهمیه و مصرف', $page->body);
+    contains('۱۰٬۰۰۰ نورون در روز', $page->body);
+    contains('data-model-quota=', $page->body);
+    contains('quota-info-data', $page->body);
+    contains('quota-info-modal', $page->body);
+    contains('گراک در هر پاسخ عدد باقی‌مانده', $page->body);
+
+    $modelsPage = http('GET', '/panel/models');
+    same(200, $modelsPage->status);
+    contains('data-model-quota=', $modelsPage->body);
+    contains('quota-info-data', $modelsPage->body);
+    contains('quota-info-modal', $modelsPage->body);
+
+    $groq = ProviderRepository::findBySlug('groq');
+    check($groq !== null, 'سرویس گراک پیدا نشد');
+    $groqCard = QuotaInfo::providerCard($groq, [], []);
+    contains('گراک', (string) $groqCard['name']);
+    contains('درخواست', (string) $groqCard['plan_label']);
+    check((string) $groqCard['reset_label'] !== '', 'ریست سهمیه گراک باید مشخص باشد');
+
+    $model = ModelRepository::findByCode('openai/gpt-oss-120b');
+    check($model !== null, 'مدل گراک پیدا نشد');
+    $quota = QuotaInfo::forModel($model, []);
+    contains('پیام', (string) $quota['messages_label']);
+    contains('گراک', (string) $quota['read_label']);
+    check((string) $quota['reset_label'] !== '', 'ریست سهمیه مدل باید مشخص باشد');
 });
 
 test('توکن API دوباره در پنل قابل مشاهده است', function (): void {

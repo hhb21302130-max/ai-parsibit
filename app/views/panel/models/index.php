@@ -6,6 +6,7 @@
  * @var array<int, array<string, mixed>> $providers
  * @var array<int, array<string, mixed>> $categories
  * @var array<int, array<string, mixed>> $modelInfo
+ * @var array<int, array<string, mixed>> $quotaMap
  * @var array<string, mixed> $filters
  * @var array{total:int, healthy:int} $counts
  */
@@ -146,6 +147,10 @@ $healthClass = [
                                             aria-label="اطلاعات مدل" data-model-info="<?= (int) $model['id'] ?>">
                                         <?= View::capture('components/icon', ['name' => 'info', 'size' => 15]) ?>
                                     </button>
+                                    <button type="button" class="pb-icon-btn" title="سهمیه و مصرف مدل"
+                                            aria-label="سهمیه مدل" data-model-quota="<?= (int) $model['id'] ?>">
+                                        <?= View::capture('components/icon', ['name' => 'chart', 'size' => 15]) ?>
+                                    </button>
                                     <?php if ((int) $model['is_active'] === 1): ?>
                                         <button type="button" class="pb-icon-btn" title="تست سریع مدل"
                                                 aria-label="تست سریع مدل" data-test-model="<?= (int) $model['id'] ?>">
@@ -181,5 +186,7 @@ $healthClass = [
     </section>
 
     <script type="application/json" id="model-info-data"><?= json_encode($modelInfo, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
+    <script type="application/json" id="quota-info-data"><?= json_encode($quotaMap, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
     <?= View::capture('components/modal', ['id' => 'model-info-modal', 'title' => 'اطلاعات مدل']) ?>
+    <?= View::capture('components/modal', ['id' => 'quota-info-modal', 'title' => 'سهمیه مدل']) ?>
 </div>

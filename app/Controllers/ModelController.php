@@ -10,9 +10,11 @@ use App\Repositories\CategoryRepository;
 use App\Repositories\ModelRepository;
 use App\Repositories\ProviderKeyRepository;
 use App\Repositories\ProviderRepository;
+use App\Repositories\QuotaUsageRepository;
 use App\Services\ProviderTester;
 use App\Support\Installer;
 use App\Support\ModelInfo;
+use App\Support\QuotaInfo;
 
 /** مدیریت مدل‌های واقعی + تست سریع */
 final class ModelController extends Controller
@@ -38,12 +40,21 @@ final class ModelController extends Controller
             $modelInfo[(int) $model['id']] = ModelInfo::forModel($model, $freeDailyLimit);
         }
 
+        $providers = ProviderRepository::all(false);
+        $allModels = ModelRepository::allWithProvider();
+        $quotaSnapshot = QuotaUsageRepository::snapshot($providers, $allModels);
+        $quotaMap = [];
+        foreach ($allModels as $model) {
+            $quotaMap[(int) $model['id']] = QuotaInfo::forModel($model, $quotaSnapshot);
+        }
+
         return $this->view('panel/models/index', [
             'pageTitle' => 'لیست مدل‌ها',
             'models' => $result,
             'categoryMap' => $categoryMap,
             'modelInfo' => $modelInfo,
-            'providers' => ProviderRepository::all(false),
+            'quotaMap' => $quotaMap,
+            'providers' => $providers,
             'categories' => CategoryRepository::all(),
             'filters' => $filters,
             'counts' => [

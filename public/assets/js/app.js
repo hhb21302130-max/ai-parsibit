@@ -741,6 +741,107 @@
     });
   };
 
+  /* ---------- سهمیه و مصرف مدل ---------- */
+  const bindModelQuota = () => {
+    const dataNode = document.getElementById('quota-info-data');
+    const dialog = document.getElementById('quota-info-modal');
+    if (!dataNode || !dialog) return;
+
+    let quotaMap = {};
+    try {
+      quotaMap = JSON.parse(dataNode.textContent || '{}');
+    } catch (error) {
+      quotaMap = {};
+    }
+
+    const make = (tag, className, text) => {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined && text !== null) node.textContent = String(text);
+      return node;
+    };
+    const card = (label, value, note) => {
+      const box = make('div', 'rounded-xl border border-gray-200 bg-gray-50/60 p-3');
+      box.appendChild(make('p', 'text-[10px] text-black', label));
+      box.appendChild(make('p', 'mt-1 text-sm font-semibold leading-6 text-black', value));
+      if (note) box.appendChild(make('p', 'mt-1 text-[10px] leading-5 text-black', note));
+      return box;
+    };
+    const readClass = (tone) => {
+      if (tone === 'good') return 'border-emerald-200 bg-emerald-50 text-emerald-700';
+      if (tone === 'warn') return 'border-amber-200 bg-amber-50 text-amber-700';
+      return 'border-gray-200 bg-gray-50 text-black';
+    };
+
+    const render = (info) => {
+      const titleNode = dialog.querySelector('[data-modal-title]');
+      const bodyNode = dialog.querySelector('[data-modal-body]');
+      if (!titleNode || !bodyNode) return;
+
+      titleNode.textContent = 'سهمیه ' + (info.title || 'مدل');
+      bodyNode.replaceChildren();
+      bodyNode.appendChild(make('p', 'text-[11px] text-black', (info.provider || '') + ' · ' + (info.code || '')));
+
+      const grid = make('div', 'mt-3 grid gap-2 sm:grid-cols-2');
+      grid.appendChild(card('سهمیه رایگان', info.plan_label || 'نامشخص', info.plan_note || ''));
+      grid.appendChild(card('تقریباً چند پیام', info.messages_label || 'نامشخص', info.messages_note || ''));
+      grid.appendChild(card('کِی ریست می‌شود؟', info.reset_label || 'نامشخص', info.reset_note || ''));
+      const usageBox = make('div', 'rounded-xl border border-gray-200 bg-gray-50/60 p-3');
+      usageBox.appendChild(make('p', 'text-[10px] text-black', 'مصرف تو از پارسی‌بیت'));
+      (info.usage_lines || []).forEach((line) => {
+        const row = make('div', 'mt-2 flex items-center justify-between gap-3 border-t border-gray-200 pt-2');
+        row.appendChild(make('span', 'text-[10px] text-black', line.label || ''));
+        row.appendChild(make('span', 'text-[11px] text-black', line.value || '—'));
+        usageBox.appendChild(row);
+      });
+      if (info.remaining_label && info.remaining_label !== '—') {
+        usageBox.appendChild(make('p', 'mt-2 text-[11px] font-medium text-black', 'باقی‌مانده تقریبی: ' + info.remaining_label));
+      }
+      grid.appendChild(usageBox);
+      bodyNode.appendChild(grid);
+
+      const read = make('div', 'mt-3 rounded-xl border px-3 py-2 text-[11px] leading-6 ' + readClass(info.read_tone));
+      read.appendChild(make('p', 'font-medium', info.read_label || 'وضعیت خواندن مصرف نامشخص است'));
+      if (info.read_note) read.appendChild(make('p', 'mt-0.5 text-[10px] leading-5', info.read_note));
+      bodyNode.appendChild(read);
+
+      if ((info.notes || []).length) {
+        bodyNode.appendChild(make('p', 'mt-3 text-[11px] font-medium text-black', 'یادداشت'));
+        const list = make('ul', 'mt-1 list-inside list-disc space-y-1 text-[10px] leading-5 text-black');
+        info.notes.forEach((note) => list.appendChild(make('li', '', note)));
+        bodyNode.appendChild(list);
+      }
+
+      const links = make('div', 'mt-3 flex flex-wrap items-center gap-3 text-[10px]');
+      if (info.dashboard_url) {
+        const dashboard = make('a', 'text-brand-700 hover:underline', 'داشبورد سرویس');
+        dashboard.href = info.dashboard_url;
+        dashboard.target = '_blank';
+        dashboard.rel = 'noopener noreferrer';
+        links.appendChild(dashboard);
+      }
+      if (info.source_url) {
+        const source = make('a', 'text-brand-700 hover:underline', info.source_label || 'منبع');
+        source.href = info.source_url;
+        source.target = '_blank';
+        source.rel = 'noopener noreferrer';
+        links.appendChild(source);
+      }
+      if (links.children.length) bodyNode.appendChild(links);
+      bodyNode.appendChild(make('p', 'mt-2 text-[10px] text-black', 'بررسی منابع: ' + (info.checked || '—')));
+    };
+
+    document.querySelectorAll('[data-model-quota]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const id = button.getAttribute('data-model-quota');
+        const info = quotaMap[id];
+        if (!info) return;
+        render(info);
+        openDialog(dialog);
+      });
+    });
+  };
+
   const init = () => {
     bindMobileMenu();
     bindSidebar();
@@ -751,6 +852,7 @@
     bindTokenReveal();
     bindPriorityPreview();
     bindModelInfo();
+    bindModelQuota();
     bindTests();
     bindKeyImport();
     bindChat();
