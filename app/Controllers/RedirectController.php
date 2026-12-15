@@ -35,6 +35,11 @@ final class RedirectController extends Controller
         return Response::redirect(url('/panel/models'));
     }
 
+    public function quotas(Request $request): Response
+    {
+        return Response::redirect(url('/panel/quota'));
+    }
+
     public function logs(Request $request): Response
     {
         return Response::redirect(url('/panel/logs'));

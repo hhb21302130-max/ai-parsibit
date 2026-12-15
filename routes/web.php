@@ -12,6 +12,7 @@ use App\Controllers\ModelController;
 use App\Controllers\ProfileController;
 use App\Controllers\RedirectController;
 use App\Controllers\ProviderController;
+use App\Controllers\QuotaController;
 use App\Controllers\SettingController;
 use App\Controllers\SiteController;
 use App\Controllers\UserController;
@@ -47,6 +48,7 @@ return static function (Router $router): void {
     $router->get('/logs', [RedirectController::class, 'logs'], ['auth', 'admin']);
     $router->get('/users', [RedirectController::class, 'users'], ['auth', 'admin']);
     $router->get('/settings', [RedirectController::class, 'settings'], ['auth', 'admin']);
+    $router->get('/quotas', [RedirectController::class, 'quotas'], ['auth', 'admin']);
 
     $router->get('/panel/chat', [ChatController::class, 'index'], ['auth']);
     $router->post('/panel/chat/send', [ChatController::class, 'send'], ['auth', 'csrf']);
@@ -93,6 +95,9 @@ return static function (Router $router): void {
     $router->get('/panel/categories/{id}/edit', [CategoryController::class, 'edit'], ['auth', 'admin']);
     $router->post('/panel/categories/{id}', [CategoryController::class, 'update'], ['auth', 'admin', 'csrf']);
     $router->post('/panel/categories/{id}/delete', [CategoryController::class, 'destroy'], ['auth', 'admin', 'csrf']);
+
+    // ---------- مدیریت: سهمیه و مصرف ----------
+    $router->get('/panel/quota', [QuotaController::class, 'index'], ['auth', 'admin']);
 
     // ---------- مدیریت: لاگ‌ها و کاربران ----------
     $router->get('/panel/logs', [LogController::class, 'index'], ['auth', 'admin']);

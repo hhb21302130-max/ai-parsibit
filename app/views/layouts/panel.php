@@ -28,6 +28,7 @@ $adminNav = [
     ['href' => '/panel/providers', 'label' => 'لیست سایت‌ها', 'icon' => 'server'],
     ['href' => '/panel/models', 'label' => 'لیست مدل‌ها', 'icon' => 'cpu'],
     ['href' => '/panel/categories', 'label' => 'دسته‌ها', 'icon' => 'layers'],
+    ['href' => '/panel/quota', 'label' => 'سهمیه و مصرف', 'icon' => 'chart'],
     ['href' => '/panel/logs', 'label' => 'لاگ درخواست‌ها', 'icon' => 'list'],
     ['href' => '/panel/users', 'label' => 'کاربران', 'icon' => 'users'],
     ['href' => '/panel/settings', 'label' => 'تنظیمات', 'icon' => 'settings'],
