@@ -93,7 +93,9 @@ use App\Support\View;
                             </span>
                         </td>
                         <td class="text-left">
-                            <a href="<?= e(url('/panel/logs/' . $log['id'])) ?>" class="text-[11px] text-brand-600 hover:text-brand-700">جزئیات</a>
+                            <a href="<?= e(url('/panel/logs/' . $log['id'])) ?>" class="pb-icon-btn" title="جزئیات" aria-label="جزئیات">
+                                <?= View::capture('components/icon', ['name' => 'eye', 'size' => 15]) ?>
+                            </a>
                         </td>
                     </tr>
                 <?php endforeach; ?>

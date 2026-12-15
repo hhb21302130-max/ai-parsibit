@@ -146,11 +146,16 @@ $healthClass = [
                                     <?php else: ?>
                                         <span class="text-[11px] text-black" title="برای تست، ابتدا مدل را از ویرایش فعال کنید.">تست غیرفعال</span>
                                     <?php endif; ?>
-                                    <a href="<?= e(url('/panel/models/' . $model['id'] . '/edit')) ?>" class="text-[11px] text-black hover:text-black">ویرایش</a>
+                                    <a href="<?= e(url('/panel/models/' . $model['id'] . '/edit')) ?>"
+                                       class="pb-icon-btn" title="ویرایش" aria-label="ویرایش">
+                                        <?= View::capture('components/icon', ['name' => 'edit', 'size' => 15]) ?>
+                                    </a>
                                     <form method="post" action="<?= e(url('/panel/models/' . $model['id'] . '/delete')) ?>"
                                           onsubmit="return confirm('این مدل حذف شود؟');">
                                         <?= csrf_field() ?>
-                                        <button type="submit" class="text-[11px] text-rose-600 hover:text-rose-700">حذف</button>
+                                        <button type="submit" class="pb-icon-btn-danger" title="حذف" aria-label="حذف">
+                                            <?= View::capture('components/icon', ['name' => 'trash', 'size' => 15]) ?>
+                                        </button>
                                     </form>
                                 </div>
                                 <div class="max-w-64 text-[10px]" data-model-result="<?= (int) $model['id'] ?>"></div>

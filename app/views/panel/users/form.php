@@ -23,7 +23,7 @@ $isActive = isset($old['is_active']) ? (bool) $old['is_active'] : (!$isEdit || (
     <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
             <h1 class="text-lg font-semibold text-black"><?= $isEdit ? 'ویرایش کاربر' : 'افزودن کاربر' ?></h1>
-            <p class="mt-1 text-xs text-black">سهمیه روزانه بر مبنای نیمه‌شب تهران محاسبه می‌شود.</p>
+            <p class="mt-1 text-xs text-black">سهمیه روزانه هر روز به‌صورت خودکار بازنشانی می‌شود.</p>
         </div>
         <a href="<?= e(url('/panel/users')) ?>" class="pb-btn-ghost text-xs">بازگشت</a>
     </div>
@@ -84,17 +84,6 @@ $isActive = isset($old['is_active']) ? (bool) $old['is_active'] : (!$isEdit || (
                 <input id="api_daily_limit" name="api_daily_limit" type="number" min="0" class="pb-input" value="<?= e($value('api_daily_limit', '10')) ?>">
             </div>
         </div>
-
-        <?php if ($isEdit): ?>
-            <div class="sm:w-1/2">
-                <label class="pb-label" for="font_weight">وزن فونت کاربر</label>
-                <select id="font_weight" name="font_weight" class="pb-select">
-                    <?php foreach ([300, 400, 500, 600, 700] as $weight): ?>
-                        <option value="<?= $weight ?>" <?= (int) $value('font_weight', '400') === $weight ? 'selected' : '' ?>><?= fa_digits((string) $weight) ?></option>
-                    <?php endforeach; ?>
-                </select>
-            </div>
-        <?php endif; ?>
 
         <label class="inline-flex cursor-pointer items-center gap-2 text-sm text-black">
             <input type="checkbox" name="is_active" value="1" <?= $isActive ? 'checked' : '' ?>

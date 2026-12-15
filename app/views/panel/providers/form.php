@@ -130,7 +130,9 @@ $isActive = isset($old['is_active']) ? (bool) $old['is_active'] : (!$isEdit || (
                                     <form method="post" action="<?= e(url('/panel/providers/' . $provider['id'] . '/keys/' . $key['id'] . '/delete')) ?>"
                                           onsubmit="return confirm('کلید حذف شود؟');">
                                         <?= csrf_field() ?>
-                                        <button class="text-[11px] text-rose-600 hover:text-rose-700" type="submit">حذف</button>
+                                        <button class="pb-icon-btn-danger" type="submit" title="حذف کلید" aria-label="حذف کلید">
+                                            <?= View::capture('components/icon', ['name' => 'trash', 'size' => 14]) ?>
+                                        </button>
                                     </form>
                                 </div>
                             </td>

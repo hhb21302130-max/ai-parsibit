@@ -78,18 +78,25 @@ use App\Support\View;
                             </span>
                         </td>
                         <td>
-                            <div class="flex items-center justify-end gap-2">
-                                <a href="<?= e(url('/panel/users/' . $user['id'] . '/edit')) ?>" class="text-[11px] text-black hover:text-black">ویرایش</a>
+                            <div class="flex items-center justify-end gap-1.5">
+                                <a href="<?= e(url('/panel/users/' . $user['id'] . '/edit')) ?>"
+                                   class="pb-icon-btn" title="ویرایش" aria-label="ویرایش">
+                                    <?= View::capture('components/icon', ['name' => 'edit', 'size' => 15]) ?>
+                                </a>
                                 <?php if ((int) $user['is_active'] === 1): ?>
                                     <form method="post" action="<?= e(url('/panel/users/' . $user['id'] . '/delete')) ?>"
                                           onsubmit="return confirm('این کاربر غیرفعال شود؟');">
                                         <?= csrf_field() ?>
-                                        <button type="submit" class="text-[11px] text-rose-600 hover:text-rose-700">غیرفعال</button>
+                                        <button type="submit" class="pb-icon-btn-danger" title="غیرفعال کردن" aria-label="غیرفعال کردن">
+                                            <?= View::capture('components/icon', ['name' => 'trash', 'size' => 15]) ?>
+                                        </button>
                                     </form>
                                 <?php else: ?>
                                     <form method="post" action="<?= e(url('/panel/users/' . $user['id'] . '/activate')) ?>">
                                         <?= csrf_field() ?>
-                                        <button type="submit" class="text-[11px] text-emerald-600 hover:text-emerald-700">فعال‌سازی</button>
+                                        <button type="submit" class="pb-icon-btn" title="فعال‌سازی" aria-label="فعال‌سازی">
+                                            <?= View::capture('components/icon', ['name' => 'check', 'size' => 15]) ?>
+                                        </button>
                                     </form>
                                 <?php endif; ?>
                             </div>

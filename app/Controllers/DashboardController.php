@@ -15,9 +15,8 @@ use App\Repositories\UsageRepository;
 use App\Repositories\UserRepository;
 use App\Services\QuotaService;
 use App\Support\Config;
-use App\Support\Jalali;
 
-/** پیشخوان کاربری با تاریخ/ساعت شمسی و سهمیه روز */
+/** پیشخوان کاربری با سهمیه روز و نمای کلی سامانه */
 final class DashboardController extends Controller
 {
     public function index(Request $request): Response
@@ -30,8 +29,6 @@ final class DashboardController extends Controller
 
         $data = [
             'pageTitle' => 'پیشخوان',
-            'calendar' => Jalali::monthGrid(),
-            'todayLabel' => Jalali::today('l j F Y'),
             'planTitle' => $isAdmin ? 'مدیر سیستم' : (string) ($plan['panel_title'] ?? $plan['title'] ?? 'ساده'),
             'chatLimit' => QuotaService::limitFor($user, QuotaService::KIND_CHAT),
             'chatUsed' => QuotaService::usedFor($user, QuotaService::KIND_CHAT),
