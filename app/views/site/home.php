@@ -146,18 +146,17 @@ $heroChat = [
         </div>
 
         <div class="relative mt-10 border-t border-white/70 pt-5" data-hero-marquee>
-            <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="mb-3 flex flex-wrap items-center gap-2">
                 <p class="flex items-center gap-2 text-[11px] font-medium text-black">
                     <span class="size-1.5 rounded-full bg-brand-500"></span>
                     همه مدل‌های فعال، روی یک کلید
                 </p>
-                <p class="text-[10px] text-black/50">به‌روزرسانی خودکار از سبد مدل‌ها</p>
             </div>
             <?php if ($marqueeModels !== []): ?>
                 <div class="pb-marquee">
                     <div class="pb-marquee-track">
-                        <?php for ($set = 0; $set < 2; $set++): ?>
-                            <div class="pb-marquee-group"<?= $set === 1 ? ' aria-hidden="true"' : '' ?>>
+                        <?php for ($set = 0; $set < 6; $set++): ?>
+                            <div class="pb-marquee-group"<?= $set > 0 ? ' aria-hidden="true"' : '' ?>>
                                 <?php foreach ($marqueeModels as $model): ?>
                                     <span class="pb-marquee-chip" title="<?= e($model['provider']) ?>">
                                         <span class="size-1.5 rounded-full bg-brand-400"></span>
