@@ -50,6 +50,7 @@ CREATE TABLE IF NOT EXISTS `api_keys` (
     `name` VARCHAR(80) NOT NULL DEFAULT '',
     `token_prefix` VARCHAR(24) NOT NULL DEFAULT '',
     `token_hash` CHAR(64) NOT NULL,
+    `token_enc` TEXT NULL,
     `is_active` TINYINT(1) NOT NULL DEFAULT 1,
     `last_used_at` DATETIME NULL,
     `created_at` DATETIME NOT NULL,

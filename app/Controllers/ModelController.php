@@ -12,6 +12,7 @@ use App\Repositories\ProviderKeyRepository;
 use App\Repositories\ProviderRepository;
 use App\Services\ProviderTester;
 use App\Support\Installer;
+use App\Support\ModelInfo;
 
 /** مدیریت مدل‌های واقعی + تست سریع */
 final class ModelController extends Controller
@@ -31,11 +32,17 @@ final class ModelController extends Controller
             static fn (array $model): int => (int) $model['id'],
             $result['items']
         ));
+        $freeDailyLimit = (int) config('app.plans.free.daily_limit', 10);
+        $modelInfo = [];
+        foreach ($result['items'] as $model) {
+            $modelInfo[(int) $model['id']] = ModelInfo::forModel($model, $freeDailyLimit);
+        }
 
         return $this->view('panel/models/index', [
             'pageTitle' => 'لیست مدل‌ها',
             'models' => $result,
             'categoryMap' => $categoryMap,
+            'modelInfo' => $modelInfo,
             'providers' => ProviderRepository::all(false),
             'categories' => CategoryRepository::all(),
             'filters' => $filters,

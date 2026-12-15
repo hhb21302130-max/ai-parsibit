@@ -26,7 +26,7 @@ final class CategoryController extends Controller
         return $this->view('panel/categories/form', [
             'pageTitle' => 'افزودن دسته',
             'category' => null,
-            'models' => [],
+            'models' => CategoryRepository::modelsWithSelection(0),
             'selected' => [],
             'action' => url('/panel/categories'),
         ]);

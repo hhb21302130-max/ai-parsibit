@@ -293,11 +293,12 @@ test('صفحه اصلی و سلامت سرویس', function (): void {
     $response = http('GET', '/');
     same(200, $response->status);
     contains('پارسی‌بیت', $response->body);
-    contains('API رایگان هوش مصنوعی', $response->body);
-    contains('چرا API هوش مصنوعی', $response->body);
-    contains('یک api و اتصال به همه مدل های هوش مصنوعی جهان', $response->body, 'تیتر هیرو باید به‌روزرسانی شود');
-    check(!str_contains($response->body, 'یک کلید، همه مدل‌های'), 'تیتر قدیمی هیرو نباید باقی بماند');
-    check(!str_contains($response->body, 'مدل فعال'), 'آمار مدل فعال باید از هیرو حذف شود');
+    contains('چت رایگان + API سازگار با OpenAI', $response->body);
+    contains('همه مدل‌های هوش مصنوعی', $response->body);
+    contains('همه مدل‌های آماده', $response->body);
+    contains('چرا پارسی‌بیت؟', $response->body);
+    check(!str_contains($response->body, 'یک api و اتصال به همه مدل های هوش مصنوعی جهان'), 'تیتر قدیمی هیرو نباید باقی بماند');
+    contains('مدل فعال', $response->body, 'آمار مدل فعال باید نمایش داده شود');
     check(!str_contains($response->body, 'تمام تاریخ‌ها شمسی و ساعت‌ها به وقت تهران است'), 'جمله تاریخ فوتر باید حذف شود');
     check(preg_match('/text-gray-[3-9]00/', $response->body) !== 1, 'متن خاکستری نباید در صفحه اصلی باقی بماند');
     contains('© ' . fa_digits((string) Jalali::currentYear()), $response->body, 'سال فوتر باید شمسی باشد');
@@ -769,6 +770,83 @@ test('به‌روزرسانی کاتالوگ مدل‌ها از پنل مدیر�
 
     $page = http('GET', '/panel/models');
     contains('کاتالوگ به‌روزرسانی شد', $page->body);
+});
+
+test('مودال اطلاعات مدل و راهنمای اولویت دسته نمایش داده می‌شود', function (): void {
+    Auth::logout();
+    Installer::ensureAdmin('09120000000', 'AdminPass123');
+    $admin = UserRepository::findByMobile('09120000000');
+    check($admin !== null, 'مدیر پیدا نشد');
+    Auth::login($admin, false);
+
+    $models = http('GET', '/panel/models');
+    same(200, $models->status);
+    contains('data-model-info=', $models->body);
+    contains('model-info-modal', $models->body);
+    contains('"free_plan"', $models->body);
+    contains('"best_for"', $models->body);
+
+    $categories = http('GET', '/panel/categories/create');
+    same(200, $categories->status);
+    contains('data-priority-preview', $categories->body);
+    contains('data-priority-model', $categories->body);
+    contains('اولویت چطور کار می‌کند؟', $categories->body);
+    contains('category-help', $categories->body);
+
+    $settings = http('GET', '/panel/settings');
+    same(200, $settings->status);
+    contains('setting-help', $settings->body);
+    contains('حداکثر تلاش مجدد (Failover)', $settings->body);
+    contains('پشتیبانی از استریم پاسخ (SSE)', $settings->body);
+    contains('پله‌های Cooldown خطای ۵xx (دقیقه)', $settings->body);
+    contains('یعنی اگر مدل اول پاسخ نداد', $settings->body);
+});
+
+test('توکن API دوباره در پنل قابل مشاهده است', function (): void {
+    Auth::logout();
+    [$user] = makeUser('09121238888');
+    Auth::login($user, false);
+
+    $create = http('POST', '/panel/api/tokens', [
+        '_token' => Csrf::token(),
+        'name' => 'کلید قابل مشاهده',
+    ]);
+    same(302, $create->status);
+
+    $row = Db::first('SELECT * FROM `api_keys` WHERE `user_id` = ? AND `name` = ?', [(int) $user['id'], 'کلید قابل مشاهده']);
+    check($row !== null, 'کلید ساخته نشد');
+    $plain = Crypto::decrypt((string) ($row['token_enc'] ?? ''));
+    check(is_string($plain) && str_starts_with($plain, 'pb-'), 'توکن رمزنگاری‌شده قابل بازیابی نیست');
+
+    $page = http('GET', '/panel/api');
+    same(200, $page->status);
+    contains($plain, $page->body, 'توکن باید دوباره قابل مشاهده باشد');
+    contains('data-token-toggle', $page->body);
+    contains('data-token-full', $page->body);
+});
+
+test('صفحه API در حالت دسترسی مستقیم تغییر می‌کند', function (): void {
+    Auth::logout();
+    Installer::ensureAdmin('09120000000', 'AdminPass123');
+    $admin = UserRepository::findByMobile('09120000000');
+    check($admin !== null, 'مدیر پیدا نشد');
+    Auth::login($admin, false);
+
+    $direct = Db::first('SELECT `model_code` FROM `models` WHERE `is_active` = 1 AND `is_direct` = 1 ORDER BY `id` ASC');
+    check($direct !== null, 'مدل مستقیم فعال پیدا نشد');
+
+    Settings::set('allow_direct_model_access', '1');
+    $on = http('GET', '/panel/api');
+    same(200, $on->status);
+    contains('نمونه فراخوانی مستقیم', $on->body);
+    contains((string) $direct['model_code'], $on->body);
+    contains('مدل‌های مستقیم', $on->body);
+
+    Settings::set('allow_direct_model_access', '0');
+    $off = http('GET', '/panel/api');
+    same(200, $off->status);
+    contains('الان فقط مدل‌های مجازی', $off->body);
+    check(!str_contains($off->body, 'نمونه فراخوانی مستقیم'), 'بخش مستقیم باید در حالت خاموش مخفی شود');
 });
 
 test('صفحات عمومی ورود و ثبت‌نام باز می‌شوند', function (): void {

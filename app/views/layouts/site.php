@@ -7,7 +7,7 @@ use App\Support\View;
 $user = Auth::user();
 $weight = 500;
 $title = $pageTitle ?? (string) config('app.name');
-$description = 'API رایگان هوش مصنوعی پارسی بیت؛ دسترسی به بهترین مدل‌های هوش مصنوعی جهان با یک کلید و خروجی استاندارد OpenAI.';
+$description = 'چت و API رایگان هوش مصنوعی پارسی بیت؛ یک حساب، یک کلید و چند مدل آماده با خروجی استاندارد OpenAI.';
 $path = current_path();
 ?>
 <!doctype html>
@@ -32,6 +32,7 @@ $path = current_path();
 
         <nav class="hidden items-center gap-1 text-sm text-black md:flex">
             <a class="rounded-lg px-3 py-2 transition hover:bg-gray-100 hover:text-black" href="<?= e(url('/#models')) ?>">مدل‌ها</a>
+            <a class="rounded-lg px-3 py-2 transition hover:bg-gray-100 hover:text-black" href="<?= e(url('/#api')) ?>">API</a>
             <a class="rounded-lg px-3 py-2 transition hover:bg-gray-100 hover:text-black" href="<?= e(url('/#why')) ?>">چرا ما</a>
             <a class="rounded-lg px-3 py-2 transition hover:bg-gray-100 hover:text-black" href="<?= e(url('/#pricing')) ?>">قیمت‌ها</a>
             <a class="rounded-lg px-3 py-2 transition hover:bg-gray-100 hover:text-black" href="<?= e(url('/#about')) ?>">درباره ما</a>
@@ -53,6 +54,7 @@ $path = current_path();
     <div id="mobileMenu" class="hidden border-t border-gray-100 bg-white md:hidden">
         <nav class="pb-container flex flex-col gap-1 py-3 text-sm text-black">
             <a class="rounded-lg px-3 py-2 hover:bg-gray-100" href="<?= e(url('/#models')) ?>" data-menu-link>مدل‌ها</a>
+            <a class="rounded-lg px-3 py-2 hover:bg-gray-100" href="<?= e(url('/#api')) ?>" data-menu-link>API</a>
             <a class="rounded-lg px-3 py-2 hover:bg-gray-100" href="<?= e(url('/#why')) ?>" data-menu-link>چرا ما</a>
             <a class="rounded-lg px-3 py-2 hover:bg-gray-100" href="<?= e(url('/#pricing')) ?>" data-menu-link>قیمت‌ها</a>
             <a class="rounded-lg px-3 py-2 hover:bg-gray-100" href="<?= e(url('/#about')) ?>" data-menu-link>درباره ما</a>
@@ -72,15 +74,15 @@ $path = current_path();
         <div class="space-y-3">
             <?= View::capture('components/logo') ?>
             <p class="text-sm leading-7 text-black">
-                زیرساخت یکپارچه دسترسی به مدل‌های هوش مصنوعی با کلید واحد و خروجی استاندارد OpenAI.
+                چت و API هوش مصنوعی؛ یک حساب، یک کلید و چند مدل آماده برای شروع سریع.
             </p>
         </div>
         <div>
             <h3 class="mb-3 text-sm font-semibold text-black">دسترسی سریع</h3>
             <ul class="space-y-2 text-sm text-black">
                 <li><a class="pb-link" href="<?= e(url('/#models')) ?>">مدل‌ها و سرویس‌دهنده‌ها</a></li>
+                <li><a class="pb-link" href="<?= e(url('/#api')) ?>">راهنمای API</a></li>
                 <li><a class="pb-link" href="<?= e(url('/#pricing')) ?>">تعرفه‌ها</a></li>
-                <li><a class="pb-link" href="<?= e(url('/panel/api')) ?>">مستندات API</a></li>
             </ul>
         </div>
         <div>
