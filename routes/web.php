@@ -61,6 +61,8 @@ return static function (Router $router): void {
 
     // ---------- مدیریت: سرویس‌دهنده‌ها ----------
     $router->get('/panel/providers', [ProviderController::class, 'index'], ['auth', 'admin']);
+    $router->get('/panel/providers/import', [ProviderController::class, 'importForm'], ['auth', 'admin']);
+    $router->post('/panel/providers/import', [ProviderController::class, 'importStore'], ['auth', 'admin', 'csrf']);
     $router->get('/panel/providers/create', [ProviderController::class, 'create'], ['auth', 'admin']);
     $router->post('/panel/providers', [ProviderController::class, 'store'], ['auth', 'admin', 'csrf']);
     $router->get('/panel/providers/{id}/edit', [ProviderController::class, 'edit'], ['auth', 'admin']);

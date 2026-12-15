@@ -23,10 +23,16 @@ $healthClass = [
                 هر سایت با کلید اختصاصی خودش ثبت می‌شود؛ امکان ثبت چند کلید برای هر سرویس‌دهنده وجود دارد.
             </p>
         </div>
-        <a href="<?= e(url('/panel/providers/create')) ?>" class="pb-btn-primary text-xs">
-            <?= View::capture('components/icon', ['name' => 'plus', 'size' => 16]) ?>
-            افزودن سرویس‌دهنده
-        </a>
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="<?= e(url('/panel/providers/import')) ?>" class="pb-btn-ghost text-xs">
+                <?= View::capture('components/icon', ['name' => 'key', 'size' => 16]) ?>
+                درج گروهی کلیدها
+            </a>
+            <a href="<?= e(url('/panel/providers/create')) ?>" class="pb-btn-primary text-xs">
+                <?= View::capture('components/icon', ['name' => 'plus', 'size' => 16]) ?>
+                افزودن سرویس‌دهنده
+            </a>
+        </div>
     </div>
 
     <div class="grid gap-3 sm:grid-cols-3">

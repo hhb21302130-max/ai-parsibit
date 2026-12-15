@@ -660,7 +660,7 @@ test('داشبورد مدیریت و صفحات ادمین باز می‌شون�
     same(200, $dashboard->status, $dashboard->body);
     contains('نمای کلی سامانه', $dashboard->body);
 
-    foreach (['/panel/providers', '/panel/providers/create', '/panel/models', '/panel/models/create', '/panel/categories', '/panel/categories/create', '/panel/logs', '/panel/users', '/panel/users/create', '/panel/settings', '/panel/profile'] as $path) {
+    foreach (['/panel/providers', '/panel/providers/create', '/panel/providers/import', '/panel/models', '/panel/models/create', '/panel/categories', '/panel/categories/create', '/panel/logs', '/panel/users', '/panel/users/create', '/panel/settings', '/panel/profile'] as $path) {
         $response = http('GET', $path);
         same(200, $response->status, $path . ' → ' . mb_substr(strip_tags($response->body), 0, 300));
     }
@@ -736,6 +736,107 @@ test('فرم مدیریت: افزودن مدل و سرویس‌دهنده از �
     $model = ModelRepository::findByCode('test-model-x');
     check($model !== null, 'مدل ساخته نشد');
     check(in_array('parsibit-auto', array_column(CategoryRepository::forModel((int) $model['id']), 'slug'), true), 'مدل باید در دسته ثبت شود');
+});
+
+test('درج گروهی کلیدها از پنل مدیریت (بدون CLI)', function (): void {
+    Auth::logout();
+    Installer::ensureAdmin('09120000000', 'AdminPass123');
+    $admin = UserRepository::findByMobile('09120000000');
+    check($admin !== null, 'مدیر پیدا نشد');
+    Auth::login($admin, false);
+
+    $one = ProviderRepository::findBySlug('bulk-test-one');
+    if ($one === null) {
+        $oneId = ProviderRepository::create([
+            'name_fa' => 'سرویس تست درج گروهی',
+            'slug' => 'bulk-test-one',
+            'driver_type' => 'openai',
+            'base_url' => 'https://api.example.com/v1',
+            'sort_order' => 90,
+        ]);
+    } else {
+        $oneId = (int) $one['id'];
+    }
+
+    $two = ProviderRepository::findBySlug('bulk-test-cloudflare');
+    if ($two === null) {
+        $twoId = ProviderRepository::create([
+            'name_fa' => 'کلادفلر تست درج گروهی',
+            'slug' => 'bulk-test-cloudflare',
+            'driver_type' => 'cloudflare',
+            'base_url' => 'https://api.cloudflare.com/client/v4/accounts',
+            'sort_order' => 91,
+        ]);
+    } else {
+        $twoId = (int) $two['id'];
+    }
+
+    foreach ([$oneId, $twoId] as $cleanId) {
+        foreach (ProviderKeyRepository::forProvider($cleanId) as $oldKey) {
+            ProviderKeyRepository::delete((int) $oldKey['id']);
+        }
+    }
+
+    $page = http('GET', '/panel/providers/import');
+    same(200, $page->status);
+    contains('درج گروهی کلیدهای API', $page->body);
+    contains('درج همه کلیدها', $page->body);
+
+    $bulkKey = 'bulk-openai-key-1234567890';
+    $cloudflareKey = 'cf-bulk-token-1234567890';
+    $create = http('POST', '/panel/providers/import', [
+        '_token' => Csrf::token(),
+        'keys' => [
+            (string) $oneId => $bulkKey,
+            (string) $twoId => $cloudflareKey,
+        ],
+        'account_ids' => [
+            (string) $twoId => 'acc-123456789',
+        ],
+    ]);
+    same(302, $create->status);
+    contains('/panel/providers/import', (string) $create->headers['Location']);
+
+    $storedOne = ProviderKeyRepository::forProvider($oneId);
+    same(1, count($storedOne));
+    same($bulkKey, ProviderKeyRepository::plainKey($storedOne[0]));
+    check($storedOne[0]['key_hint'] !== $bulkKey, 'اثر انگشت کلید نباید متن خام باشد');
+
+    $storedTwo = ProviderKeyRepository::forProvider($twoId);
+    same(1, count($storedTwo));
+    same($cloudflareKey, ProviderKeyRepository::plainKey($storedTwo[0]));
+    $extra = json_decode((string) $storedTwo[0]['extra_config'], true);
+    same('acc-123456789', $extra['account_id'] ?? null);
+
+    $providerTwo = ProviderRepository::find($twoId);
+    $providerExtra = json_decode((string) $providerTwo['extra_config'], true);
+    same('acc-123456789', $providerExtra['account_id'] ?? null);
+
+    $flashPage = http('GET', '/panel/providers/import');
+    contains('کلید جدید اضافه شد', $flashPage->body);
+
+    // درج دوباره همان کلیدها نباید تکراری بسازد
+    $duplicate = http('POST', '/panel/providers/import', [
+        '_token' => Csrf::token(),
+        'keys' => [
+            (string) $oneId => $bulkKey,
+            (string) $twoId => $cloudflareKey,
+        ],
+        'account_ids' => [(string) $twoId => 'acc-123456789'],
+    ]);
+    same(302, $duplicate->status);
+    same(1, count(ProviderKeyRepository::forProvider($oneId)), 'کلید تکراری نباید درج شود');
+    same(1, count(ProviderKeyRepository::forProvider($twoId)));
+    $duplicatePage = http('GET', '/panel/providers/import');
+    contains('تکراری', $duplicatePage->body);
+
+    // کلید کوتاه نامعتبر است
+    $invalid = http('POST', '/panel/providers/import', [
+        '_token' => Csrf::token(),
+        'keys' => [(string) $oneId => 'short'],
+    ]);
+    same(302, $invalid->status);
+    same(1, count(ProviderKeyRepository::forProvider($oneId)));
 });
 
 test('تنظیمات: غیرفعال‌سازی ثبت‌نام صفحه را می‌بندد', function (): void {
