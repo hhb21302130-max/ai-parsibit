@@ -360,6 +360,7 @@
 
   .pb-marquee-group {
     display: flex;
+    flex: 0 0 auto;
     align-items: center;
     gap: 0.5rem;
     padding-inline-end: 0.5rem;
@@ -371,7 +372,7 @@
 
   @keyframes pb-marquee-scroll {
     to {
-      transform: translate3d(-50%, 0, 0);
+      transform: translate3d(-16.6666667%, 0, 0);
     }
   }
 

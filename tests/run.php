@@ -303,6 +303,8 @@ test('صفحه اصلی و سلامت سرویس', function (): void {
     contains('مدل فعال', $response->body, 'آمار مدل فعال باید نمایش داده شود');
     contains('data-hero-marquee', $response->body);
     contains('pb-marquee-track', $response->body);
+    check(substr_count($response->body, 'pb-marquee-group') >= 6, 'نوار مدل‌ها باید برای پوشش بی‌وقفه تکرار شود');
+    check(!str_contains($response->body, 'به‌روزرسانی خودکار از سبد مدل‌ها'), 'متن کنار عنوان نوار مدل‌ها باید حذف شود');
     contains('data-hero-chat', $response->body);
     contains('data-hero-chat-data', $response->body);
     check(substr_count($response->body, '"q"') >= 5, 'گفتگوی هیرو باید ۵ پرسش داشته باشد');
