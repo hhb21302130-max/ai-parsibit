@@ -159,6 +159,14 @@ final class ModelRepository
         return (int) Db::value('SELECT COUNT(*) FROM `models`');
     }
 
+    public static function countActive(): int
+    {
+        return (int) Db::value(
+            'SELECT COUNT(*) FROM `models` m JOIN `providers` p ON p.`id` = m.`provider_id`
+             WHERE m.`is_active` = 1 AND p.`is_active` = 1'
+        );
+    }
+
     public static function countHealthy(): int
     {
         return (int) Db::value("SELECT COUNT(*) FROM `models` WHERE `health_status` = 'healthy' AND `is_active` = 1");

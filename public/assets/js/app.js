@@ -81,10 +81,10 @@
           document.execCommand('copy');
           area.remove();
         }
-        const original = button.textContent;
+        const original = button.innerHTML;
         button.textContent = 'کپی شد ✓';
         setTimeout(() => {
-          button.textContent = original;
+          button.innerHTML = original;
         }, 1500);
       });
     });
@@ -490,11 +490,267 @@
     }
   };
 
+
+  /* ---------- کپی مقدار از data-copy-value ---------- */
+  const copyText = async (text) => {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch (error) {
+      const area = document.createElement('textarea');
+      area.value = text;
+      document.body.appendChild(area);
+      area.select();
+      document.execCommand('copy');
+      area.remove();
+    }
+  };
+
+  const bindCopyValues = () => {
+    document.querySelectorAll('[data-copy-value]').forEach((button) => {
+      button.addEventListener('click', async () => {
+        await copyText(button.getAttribute('data-copy-value') || '');
+        button.classList.add('!border-emerald-300', '!text-emerald-600');
+        setTimeout(() => button.classList.remove('!border-emerald-300', '!text-emerald-600'), 1400);
+      });
+    });
+  };
+
+  /* ---------- مودال‌های سبک ---------- */
+  const openDialog = (dialog) => {
+    if (!dialog) return;
+    if (typeof dialog.showModal === 'function') {
+      if (!dialog.open) dialog.showModal();
+    } else {
+      dialog.setAttribute('open', 'open');
+    }
+  };
+
+  const closeDialog = (dialog) => {
+    if (!dialog) return;
+    if (typeof dialog.close === 'function') dialog.close();
+    else dialog.removeAttribute('open');
+  };
+
+  const bindModals = () => {
+    const dialogs = document.querySelectorAll('dialog[data-modal]');
+    dialogs.forEach((dialog) => {
+      dialog.querySelectorAll('[data-modal-close]').forEach((button) => {
+        button.addEventListener('click', () => closeDialog(dialog));
+      });
+      dialog.addEventListener('click', (event) => {
+        if (event.target === dialog) closeDialog(dialog);
+      });
+    });
+
+    document.querySelectorAll('[data-modal-open]').forEach((trigger) => {
+      trigger.addEventListener('click', (event) => {
+        event.preventDefault();
+        const dialog = document.getElementById(trigger.getAttribute('data-modal-open') || '');
+        if (!dialog) return;
+
+        const title = trigger.getAttribute('data-modal-title');
+        const body = trigger.getAttribute('data-modal-body');
+        const titleNode = dialog.querySelector('[data-modal-title]');
+        const bodyNode = dialog.querySelector('[data-modal-body]');
+        if (title !== null && titleNode) titleNode.textContent = title;
+        if (body !== null && bodyNode) bodyNode.textContent = body;
+        openDialog(dialog);
+      });
+    });
+  };
+
+  /* ---------- نمایش و کپی دوباره توکن API ---------- */
+  const bindTokenReveal = () => {
+    document.querySelectorAll('[data-token-toggle]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const row = button.closest('[data-token-row]');
+        const code = row ? row.querySelector('[data-token-value]') : null;
+        if (!code) return;
+        const full = code.getAttribute('data-token-full') || '';
+        const masked = code.getAttribute('data-token-masked') || '';
+        const isOpen = code.getAttribute('data-revealed') === '1';
+        code.textContent = isOpen ? masked : full;
+        code.setAttribute('data-revealed', isOpen ? '0' : '1');
+        button.setAttribute('aria-pressed', isOpen ? 'false' : 'true');
+        button.setAttribute('aria-label', isOpen ? 'نمایش توکن' : 'پنهان کردن توکن');
+      });
+    });
+  };
+
+  /* ---------- پیش‌نمایش زنده ترتیب اولویت مدل‌های دسته ---------- */
+  const bindPriorityPreview = () => {
+    const preview = document.querySelector('[data-priority-preview]');
+    if (!preview) return;
+    const inputs = Array.from(document.querySelectorAll('[data-priority-model]'));
+    if (inputs.length === 0) return;
+
+    const render = () => {
+      const rows = inputs
+        .map((input) => ({
+          priority: Number(input.value),
+          id: Number(input.getAttribute('data-priority-id') || 0),
+          name: input.getAttribute('data-priority-name') || 'مدل',
+        }))
+        .filter((row) => Number.isFinite(row.priority) && row.priority > 0)
+        .sort((a, b) => a.priority - b.priority || a.id - b.id);
+
+      preview.replaceChildren();
+
+      if (rows.length === 0) {
+        const empty = document.createElement('p');
+        empty.className = 'text-[11px] leading-6 text-black';
+        empty.textContent = 'هنوز هیچ اولویتی وارد نشده است. به مدل‌هایی که می‌خواهی در این دسته باشند عدد بده.';
+        preview.appendChild(empty);
+        return;
+      }
+
+      const caption = document.createElement('p');
+      caption.className = 'text-[11px] font-medium text-black';
+      caption.textContent = 'ترتیب واقعی پرسش از مدل‌ها:';
+      preview.appendChild(caption);
+
+      const list = document.createElement('div');
+      list.className = 'mt-2 flex flex-wrap items-center gap-1.5';
+      rows.forEach((row, index) => {
+        const chip = document.createElement('span');
+        chip.className = 'inline-flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-2 py-1 text-[10px] text-black';
+
+        const order = document.createElement('span');
+        order.className = 'grid size-4 place-items-center rounded-full bg-brand-500 text-[9px] text-white';
+        order.textContent = new Intl.NumberFormat('fa-IR').format(index + 1);
+
+        const name = document.createElement('span');
+        name.textContent = row.name;
+
+        const priority = document.createElement('span');
+        priority.className = 'text-black/60';
+        priority.textContent = '· اولویت ' + new Intl.NumberFormat('fa-IR').format(row.priority);
+
+        chip.append(order, name, priority);
+        list.appendChild(chip);
+
+        if (index < rows.length - 1) {
+          const arrow = document.createElement('span');
+          arrow.className = 'text-[10px] text-black/40';
+          arrow.textContent = '←';
+          list.appendChild(arrow);
+        }
+      });
+      preview.appendChild(list);
+
+      const assist = document.createElement('p');
+      assist.className = 'mt-2 text-[10px] leading-5 text-black';
+      assist.textContent = indexFirstNote(rows);
+      preview.appendChild(assist);
+    };
+
+    const indexFirstNote = (rows) => {
+      const first = rows[0];
+      const duplicate = rows.some((row, index) => index > 0 && row.priority === rows[index - 1].priority);
+      const base = 'اول سؤال به «' + first.name + '» می‌رود. اگر این مدل خطا بدهد، در Cooldown باشد یا تایم‌اوت شود، بعدی امتحان می‌شود.';
+      return duplicate ? base + ' چند مدل اولویت یکسان دارند؛ در این حالت ترتیب نهایی بر اساس شناسه مدل است.' : base;
+    };
+
+    inputs.forEach((input) => {
+      input.addEventListener('input', render);
+      input.addEventListener('change', render);
+    });
+    render();
+  };
+
+  /* ---------- رفتار اطلاعات مدل ---------- */
+  const bindModelInfo = () => {
+    const dataNode = document.getElementById('model-info-data');
+    const dialog = document.getElementById('model-info-modal');
+    if (!dataNode || !dialog) return;
+
+    let infoMap = {};
+    try {
+      infoMap = JSON.parse(dataNode.textContent || '{}');
+    } catch (error) {
+      infoMap = {};
+    }
+
+    const number = (value) => new Intl.NumberFormat('fa-IR').format(value);
+    const make = (tag, className, text) => {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined && text !== null) node.textContent = String(text);
+      return node;
+    };
+    const card = (label, value, note, valueClass) => {
+      const box = make('div', 'rounded-xl border border-gray-200 bg-gray-50/60 p-3');
+      box.appendChild(make('p', 'text-[10px] text-black', label));
+      box.appendChild(make('p', valueClass || 'mt-1 text-sm font-semibold text-black', value));
+      if (note) box.appendChild(make('p', 'mt-1 text-[10px] leading-5 text-black', note));
+      return box;
+    };
+
+    const render = (info) => {
+      const titleNode = dialog.querySelector('[data-modal-title]');
+      const bodyNode = dialog.querySelector('[data-modal-body]');
+      if (!titleNode || !bodyNode) return;
+
+      titleNode.textContent = info.title;
+      bodyNode.replaceChildren();
+
+      bodyNode.appendChild(make('p', 'text-[11px] text-black', info.provider + ' · ' + info.code));
+      bodyNode.appendChild(make('p', 'mt-3 text-sm leading-7 text-black', info.summary));
+
+      const grid = make('div', 'mt-4 grid gap-3 sm:grid-cols-2');
+      grid.appendChild(card('سهمیه استفاده', info.free_plan, info.free_note));
+      let tokenNote = 'کانتکست یعنی مجموع توکن ورودی و خروجی که مدل می‌تواند ببیند.';
+      if (info.output_is_platform) {
+        tokenNote = 'سقف خروجی اختصاصی مدل ثبت نشده؛ سقف پارسیبیت اعمال می‌شود.';
+      } else if (Number(info.platform_output) > 0 && Number(info.output) > Number(info.platform_output)) {
+        tokenNote = 'عدد خروجی ظرفیت خود مدل است؛ سقف فعلی پارسیبیت ' + number(info.platform_output) + ' توکن است.';
+      }
+      grid.appendChild(card(
+        'توکن‌ها',
+        'کانتکست: ' + (info.context > 0 ? number(info.context) : 'نامشخص') + ' / خروجی: ' + number(info.output),
+        tokenNote
+      ));
+      bodyNode.appendChild(grid);
+
+      bodyNode.appendChild(make('p', 'mt-4 text-[11px] font-medium text-black', 'برای چه کارهایی بهتر است؟'));
+      const chips = make('div', 'mt-1.5 flex flex-wrap gap-1.5');
+      (info.best_for || []).forEach((item) => {
+        chips.appendChild(make('span', 'rounded-full bg-brand-50 px-2 py-1 text-[10px] text-brand-700', item));
+      });
+      bodyNode.appendChild(chips);
+
+      const caps = make('div', 'mt-3 flex flex-wrap gap-1.5');
+      if (info.json) caps.appendChild(make('span', 'pb-chip text-[10px]', 'JSON ساختاریافته'));
+      if (info.stream) caps.appendChild(make('span', 'pb-chip text-[10px]', 'استریم (SSE)'));
+      if (info.direct) caps.appendChild(make('span', 'pb-chip text-[10px]', 'فراخوانی مستقیم'));
+      if (caps.children.length) bodyNode.appendChild(caps);
+
+      if (info.notes) {
+        bodyNode.appendChild(make('p', 'mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-[11px] leading-6 text-amber-800', 'یادداشت مدیر: ' + info.notes));
+      }
+    };
+
+    document.querySelectorAll('[data-model-info]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const id = button.getAttribute('data-model-info');
+        const info = infoMap[id];
+        if (!info) return;
+        render(info);
+        openDialog(dialog);
+      });
+    });
+  };
+
   const init = () => {
     bindMobileMenu();
     bindSidebar();
     bindClock();
     bindCopyButtons();
+    bindCopyValues();
+    bindModals();
+    bindTokenReveal();
+    bindPriorityPreview();
+    bindModelInfo();
     bindTests();
     bindKeyImport();
     bindChat();

@@ -43,6 +43,7 @@ CREATE TABLE IF NOT EXISTS `api_keys` (
     `name` TEXT NOT NULL DEFAULT 'کلید اصلی',
     `token_prefix` TEXT NOT NULL DEFAULT '',
     `token_hash` TEXT NOT NULL UNIQUE,
+    `token_enc` TEXT NULL,
     `is_active` INTEGER NOT NULL DEFAULT 1,
     `last_used_at` TEXT NULL,
     `created_at` TEXT NOT NULL,

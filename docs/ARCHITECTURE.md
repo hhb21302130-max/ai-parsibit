@@ -176,7 +176,7 @@ cooldown ──(خطای مکرر یا 401/404)──▶ disabled (نیازمن�
 | `categories` | مدل‌های مجازی با `slug` |
 | `category_models` | many-to-many با `priority` و یکتایی (دسته، مدل) |
 | `users` | `role`, `plan`, `font_weight`, `chat_daily_limit`, `api_daily_limit` |
-| `api_keys` | `token_prefix` + `token_hash` (هرگز توکن خام) |
+| `api_keys` | `token_prefix` + `token_hash` + `token_enc` (نسخه رمزنگاری‌شده برای نمایش دوباره) |
 | `logs` | پرامپت/پاسخ/توکن/تلاش/مدت/IP/خطا؛ ایندکس روی تاریخ و کاربر |
 | `usage_daily` | یکتا بر (کاربر، روز ایران، نوع)؛ شمارنده مصرف |
 | `settings` | کلید/مقدار متنی با کش |
@@ -188,7 +188,7 @@ cooldown ──(خطای مکرر یا 401/404)──▶ disabled (نیازمن�
 ## امنیت
 
 - کلید رمز AES-256-GCM در `storage/keys/app.key` با مجوز 600 ساخته می‌شود؛ اگر حذف شود کلیدهای ذخیره‌شده قابل بازیابی نیستند (باید دوباره وارد شوند).
-- توکن API با پیشوند `pb-` و نمایش یک‌باره؛ در دیتابیس فقط هش.
+- توکن API با پیشوند `pb-`؛ برای احراز هویت هش SHA-256 و برای نمایش دوباره نسخه رمزنگاری‌شده AES نگهداری می‌شود.
 - نشست: `HttpOnly`, `SameSite=Lax`, چرخش شناسه در ورود؛ remember با selector/validator هش‌شده.
 - CSRF اجباری برای همه POSTهای پنل (هدر یا فیلد `_token`).
 - محدودیت تلاش ورود بر اساس موبایل و IP.

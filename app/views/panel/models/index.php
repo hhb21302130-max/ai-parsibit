@@ -5,11 +5,13 @@
  * @var array<int, array<int, array<string, mixed>>> $categoryMap
  * @var array<int, array<string, mixed>> $providers
  * @var array<int, array<string, mixed>> $categories
+ * @var array<int, array<string, mixed>> $modelInfo
  * @var array<string, mixed> $filters
  * @var array{total:int, healthy:int} $counts
  */
 use App\Support\View;
 
+$modelInfo = $modelInfo ?? [];
 $healthLabel = ['healthy' => 'سالم', 'cooldown' => 'در استراحت', 'disabled' => 'غیرفعال'];
 $healthClass = [
     'healthy' => 'border-emerald-200 bg-emerald-50 text-emerald-700',
@@ -139,12 +141,21 @@ $healthClass = [
                         </td>
                         <td>
                             <div class="flex flex-col items-end gap-1">
-                                <div class="flex items-center gap-2">
+                                <div class="flex items-center gap-1.5">
+                                    <button type="button" class="pb-icon-btn" title="اطلاعات کامل مدل"
+                                            aria-label="اطلاعات مدل" data-model-info="<?= (int) $model['id'] ?>">
+                                        <?= View::capture('components/icon', ['name' => 'info', 'size' => 15]) ?>
+                                    </button>
                                     <?php if ((int) $model['is_active'] === 1): ?>
-                                        <button type="button" class="text-[11px] text-brand-600 hover:text-brand-700"
-                                                data-test-model="<?= (int) $model['id'] ?>">تست سریع</button>
+                                        <button type="button" class="pb-icon-btn" title="تست سریع مدل"
+                                                aria-label="تست سریع مدل" data-test-model="<?= (int) $model['id'] ?>">
+                                            <?= View::capture('components/icon', ['name' => 'bolt', 'size' => 15]) ?>
+                                        </button>
                                     <?php else: ?>
-                                        <span class="text-[11px] text-black" title="برای تست، ابتدا مدل را از ویرایش فعال کنید.">تست غیرفعال</span>
+                                        <span class="grid size-8 place-items-center rounded-lg border border-dashed border-gray-200 text-gray-400"
+                                              title="برای تست، ابتدا مدل را از ویرایش فعال کنید.">
+                                            <?= View::capture('components/icon', ['name' => 'bolt', 'size' => 15]) ?>
+                                        </span>
                                     <?php endif; ?>
                                     <a href="<?= e(url('/panel/models/' . $model['id'] . '/edit')) ?>"
                                        class="pb-icon-btn" title="ویرایش" aria-label="ویرایش">
@@ -168,4 +179,7 @@ $healthClass = [
         </div>
         <?= View::capture('components/pagination', ['paginator' => $models, 'query' => $filters]) ?>
     </section>
+
+    <script type="application/json" id="model-info-data"><?= json_encode($modelInfo, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
+    <?= View::capture('components/modal', ['id' => 'model-info-modal', 'title' => 'اطلاعات مدل']) ?>
 </div>
