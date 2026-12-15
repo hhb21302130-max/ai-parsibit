@@ -32,8 +32,8 @@ return static function (Router $router): void {
     // ---------- احراز هویت ----------
     $router->get('/login', [AuthController::class, 'showLogin'], ['guest']);
     $router->post('/login', [AuthController::class, 'login'], ['guest', 'csrf']);
-    $router->get('/register', [AuthController::class, 'showRegister'], ['guest']);
-    $router->post('/register', [AuthController::class, 'register'], ['guest', 'csrf']);
+    $router->get('/register', [AuthController::class, 'redirectRegister'], ['guest']);
+    $router->post('/register', [AuthController::class, 'login'], ['guest', 'csrf']);
     $router->post('/logout', [AuthController::class, 'logout'], ['auth', 'csrf']);
 
     // ---------- پنل کاربری ----------

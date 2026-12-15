@@ -160,6 +160,140 @@
     run();
   };
 
+  /* ---------- فرم یکپارچه ورود و ثبت‌نام ---------- */
+  const bindAuthForms = () => {
+    const mobileForm = document.querySelector('[data-auth-mobile-form]');
+    const mobileInput = document.querySelector('[data-auth-mobile-input]');
+    const mobileError = document.querySelector('[data-auth-mobile-error]');
+
+    const toLatinDigits = (value) => value.replace(/[۰-۹٠-٩]/g, (char) => {
+      const persian = '۰۱۲۳۴۵۶۷۸۹'.indexOf(char);
+      if (persian !== -1) return String(persian);
+      return String('٠١٢٣٤٥٦٧٨٩'.indexOf(char));
+    });
+
+    const sanitizeMobile = (value) => toLatinDigits(String(value)).replace(/\D/g, '').slice(0, 11);
+
+    const setMobileError = (message) => {
+      if (!mobileError || !mobileInput) return;
+      mobileError.textContent = message;
+      mobileError.hidden = message === '';
+      mobileInput.classList.toggle('is-invalid', message !== '');
+      mobileInput.setAttribute('aria-invalid', message === '' ? 'false' : 'true');
+    };
+
+    const validateMobile = (showError = false) => {
+      if (!mobileInput) return true;
+      const value = mobileInput.value;
+      let message = '';
+      if (value === '') {
+        message = 'شماره موبایل الزامی است.';
+      } else if (value.length !== 11) {
+        message = 'شماره موبایل اشتباهه؛ باید ۱۱ رقم باشد.';
+      } else if (!value.startsWith('09')) {
+        message = 'شماره موبایل اشتباهه؛ باید با ۰۹ شروع شود.';
+      } else if (/^09(\d)\1{8}$/.test(value)) {
+        message = 'شماره موبایل اشتباهه؛ رقم‌های تکراری مجاز نیست.';
+      }
+
+      if (showError || message === '' || (mobileError && !mobileError.hidden)) {
+        setMobileError(message);
+      }
+      return message === '';
+    };
+
+    if (mobileInput) {
+      mobileInput.addEventListener('input', () => {
+        const sanitized = sanitizeMobile(mobileInput.value);
+        if (mobileInput.value !== sanitized) mobileInput.value = sanitized;
+        if (mobileInput.value.length === 11 || (mobileError && !mobileError.hidden)) {
+          validateMobile(false);
+        }
+      });
+      mobileInput.addEventListener('blur', () => validateMobile(true));
+    }
+
+    if (mobileForm) {
+      mobileForm.addEventListener('submit', (event) => {
+        if (!validateMobile(true)) {
+          event.preventDefault();
+          if (mobileInput) mobileInput.focus();
+        }
+      });
+    }
+
+    const passwordInput = document.querySelector('[data-password-input]');
+    if (!passwordInput) return;
+
+    const passwordForm = passwordInput.closest('form');
+    const bars = Array.from(document.querySelectorAll('[data-password-bar]'));
+    const label = document.querySelector('[data-password-label]');
+    const ruleNodes = Array.from(document.querySelectorAll('[data-password-rule]'));
+    const submitButton = document.querySelector('[data-register-submit]');
+    const confirmInput = document.querySelector('[data-password-confirm]');
+    const specialPattern = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?`~]/;
+
+    const evaluatePassword = () => {
+      const value = passwordInput.value;
+      const checks = {
+        length: value.length >= 8,
+        upper: /[A-Z]/.test(value),
+        lower: /[a-z]/.test(value),
+        special: specialPattern.test(value),
+      };
+      const valid = Object.values(checks).every(Boolean);
+      const strong = valid && value.length >= 10 && /\d/.test(value);
+      const level = !valid ? 'weak' : (strong ? 'strong' : 'medium');
+
+      ruleNodes.forEach((node) => {
+        const key = node.getAttribute('data-password-rule') || '';
+        node.classList.toggle('is-ok', checks[key] === true);
+      });
+
+      const colors = { weak: '#f43f5e', medium: '#f59e0b', strong: '#22c55e' };
+      bars.forEach((bar, index) => {
+        let color = '#e5e7eb';
+        if (value !== '') {
+          if (level === 'weak') {
+            color = index === 0 ? colors.weak : '#e5e7eb';
+          } else if (level === 'medium') {
+            color = index < 2 ? colors.medium : '#e5e7eb';
+          } else {
+            color = colors.strong;
+          }
+        }
+        bar.style.backgroundColor = color;
+      });
+
+      if (label) {
+        const labels = { weak: 'ضعیف', medium: 'متوسط', strong: 'قوی' };
+        label.textContent = value === '' ? 'قدرت رمز' : labels[level];
+        label.style.color = value === '' ? '#6b7280' : colors[level];
+      }
+
+      if (submitButton) submitButton.disabled = !valid;
+      return { valid };
+    };
+
+    passwordInput.addEventListener('input', evaluatePassword);
+    evaluatePassword();
+
+    if (passwordForm) {
+      passwordForm.addEventListener('submit', (event) => {
+        const result = evaluatePassword();
+        if (!result.valid) {
+          event.preventDefault();
+          passwordInput.focus();
+          return;
+        }
+        if (confirmInput && confirmInput.value !== passwordInput.value) {
+          event.preventDefault();
+          confirmInput.focus();
+        }
+      });
+    }
+  };
+
   /* ---------- سایدبار پنل ---------- */
   const bindSidebar = () => {
     const sidebar = document.getElementById('sidebar');
@@ -1007,6 +1141,7 @@
     bindMobileMenu();
     bindHeroGlow();
     bindHeroChat();
+    bindAuthForms();
     bindSidebar();
     bindClock();
     bindCopyButtons();

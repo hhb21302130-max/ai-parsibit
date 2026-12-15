@@ -42,8 +42,7 @@ $path = current_path();
             <?php if ($user !== null): ?>
                 <a href="<?= e(url('/panel')) ?>" class="pb-btn-primary !py-2">پنل کاربری</a>
             <?php else: ?>
-                <a href="<?= e(url('/login')) ?>" class="hidden rounded-xl px-3 py-2 text-sm text-black transition hover:bg-gray-100 sm:inline-flex">ورود</a>
-                <a href="<?= e(url('/register')) ?>" class="pb-btn-primary !py-2">ورود و ثبت‌نام</a>
+                <a href="<?= e(url('/login')) ?>" class="pb-btn-primary !py-2">ورود و ثبت‌نام</a>
             <?php endif; ?>
             <button type="button" id="mobileMenuBtn" class="rounded-xl border border-gray-200 p-2 text-black md:hidden" aria-label="منو">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
@@ -59,7 +58,7 @@ $path = current_path();
             <a class="rounded-lg px-3 py-2 hover:bg-gray-100" href="<?= e(url('/#pricing')) ?>" data-menu-link>قیمت‌ها</a>
             <a class="rounded-lg px-3 py-2 hover:bg-gray-100" href="<?= e(url('/#about')) ?>" data-menu-link>درباره ما</a>
             <?php if ($user === null): ?>
-                <a class="rounded-lg px-3 py-2 text-brand-600 hover:bg-brand-50" href="<?= e(url('/login')) ?>">ورود به حساب</a>
+                <a class="rounded-lg px-3 py-2 text-brand-600 hover:bg-brand-50" href="<?= e(url('/login')) ?>">ورود و ثبت‌نام</a>
             <?php endif; ?>
         </nav>
     </div>
@@ -88,8 +87,7 @@ $path = current_path();
         <div>
             <h3 class="mb-3 text-sm font-semibold text-black">حساب کاربری</h3>
             <ul class="space-y-2 text-sm text-black">
-                <li><a class="pb-link" href="<?= e(url('/login')) ?>">ورود</a></li>
-                <li><a class="pb-link" href="<?= e(url('/register')) ?>">ثبت‌نام</a></li>
+                <li><a class="pb-link" href="<?= e(url('/login')) ?>">ورود و ثبت‌نام</a></li>
                 <li><a class="pb-link" href="<?= e(url('/panel')) ?>">پیشخوان</a></li>
             </ul>
         </div>

@@ -16,109 +16,176 @@ use App\Support\Settings;
 use App\Support\Str;
 use App\Support\Throttle;
 
-/** ورود، ثبت‌نام و خروج */
+/** ورود و ثبت‌نام یکپارچه + خروج */
 final class AuthController extends Controller
 {
     public function showLogin(Request $request): Response
     {
+        $old = Session::get('_old', []);
+        $old = is_array($old) ? $old : [];
+        // مقدار خام را نگه می‌داریم تا اگر کاربر ۰۹ را جا انداخته، همان ورودی با خطا نمایش داده شود.
+        $mobile = trim(Str::toLatinDigits((string) ($old['mobile'] ?? '')));
+        $validMobile = preg_match('/^09\d{9}$/', $mobile) === 1
+            && preg_match('/^09(\d)\1{8}$/', $mobile) !== 1;
+        $exists = $validMobile && UserRepository::exists($mobile);
+        $registrationOpen = Settings::bool('registration_open', true);
+
+        $step = (string) ($old['step'] ?? '');
+        if ($mobile === '' || !$validMobile) {
+            $step = 'mobile';
+        } elseif ($step === 'identify') {
+            $step = 'mobile';
+        } elseif ($step === 'password' && !$exists) {
+            $step = 'register';
+        } elseif ($step === 'register' && $exists) {
+            $step = 'password';
+        } elseif (!in_array($step, ['password', 'register'], true)) {
+            $step = $exists ? 'password' : 'register';
+        }
+
+        if ($step === 'register' && !$registrationOpen) {
+            $step = 'mobile';
+        }
+
         return $this->siteView('auth/login', [
-            'pageTitle' => 'ورود به پنل کاربری',
+            'pageTitle' => 'ورود و ثبت‌نام',
             'next' => $request->string('next'),
+            'step' => $step,
+            'mobile' => $mobile,
+            'exists' => $exists,
+            'registrationOpen' => $registrationOpen,
         ]);
     }
 
     public function login(Request $request): Response
     {
+        $next = $this->safeNext($request->string('next'));
+        $nextPath = '/login' . ($next !== '' ? '?next=' . urlencode($next) : '');
+        $step = $request->string('step');
+        $rawMobile = $request->string('mobile');
+
         [$data, $errors] = $this->validateRequest($request, [
             'mobile' => 'required|mobile',
-            'password' => 'required|min:6',
-        ], ['mobile' => 'شماره موبایل', 'password' => 'رمز عبور']);
+        ], ['mobile' => 'شماره موبایل']);
 
-        $old = ['mobile' => $request->string('mobile')];
         if ($errors !== []) {
-            return $this->failedValidation($errors, $old, '/login');
+            return $this->failedValidation($errors, [
+                'mobile' => $rawMobile,
+                'step' => 'identify',
+            ], $nextPath);
         }
 
-        $throttleKey = 'login:' . $request->ip() . ':' . Str::normalizeMobile((string) $data['mobile']);
-        $maxAttempts = (int) config('app.security.login_max_attempts', 8);
-        $lockSeconds = (int) config('app.security.login_lock_seconds', 900);
+        $mobile = Str::normalizeMobile((string) $data['mobile']);
+        $exists = UserRepository::exists($mobile);
+        $registrationOpen = Settings::bool('registration_open', true);
+        $hasPassword = $request->string('password') !== '';
 
-        if (Throttle::tooMany($throttleKey, $maxAttempts, $lockSeconds)) {
-            $minutes = max(1, (int) ceil(Throttle::availableIn($throttleKey) / 60));
-            return $this->error(
-                'تعداد تلاش‌های ناموفق زیاد است. لطفاً ' . fa_digits((string) $minutes) . ' دقیقه دیگر تلاش کنید.',
-                '/login'
-            );
-        }
+        // مرحله اول: فقط شماره موبایل وارد شده است.
+        if ($step === 'identify' || ($step === '' && !$hasPassword)) {
+            if (!$exists && !$registrationOpen) {
+                return $this->failedValidation(
+                    ['mobile' => 'ثبت‌نام کاربر جدید در حال حاضر غیرفعال است. اگر حساب دارید وارد شوید.'],
+                    ['mobile' => $mobile, 'step' => 'identify'],
+                    $nextPath
+                );
+            }
 
-        $attempt = Auth::attempt((string) $data['mobile'], (string) $data['password']);
-        if (!$attempt['ok']) {
-            Throttle::hit($throttleKey, $lockSeconds);
-            return $this->failedValidation(
-                ['password' => $attempt['message']],
-                $old,
-                '/login'
-            );
-        }
-
-        Throttle::clear($throttleKey);
-        $remember = $request->bool('remember');
-        Auth::login((array) $attempt['user'], $remember);
-        Csrf::rotate();
-
-        $next = $request->string('next');
-        $target = $next !== '' && str_starts_with($next, '/') ? $next : '/panel';
-
-        return $this->success('خوش آمدید ' . ($attempt['user']['first_name'] ?? '') . '!', $target);
-    }
-
-    public function showRegister(Request $request): Response
-    {
-        if (!Settings::bool('registration_open', true)) {
-            return $this->siteView('auth/closed', [
-                'pageTitle' => 'ثبت‌نام بسته است',
+            return $this->siteView('auth/login', [
+                'pageTitle' => 'ورود و ثبت‌نام',
+                'next' => $next,
+                'step' => $exists ? 'password' : 'register',
+                'mobile' => $mobile,
+                'exists' => $exists,
+                'registrationOpen' => $registrationOpen,
             ]);
         }
 
-        return $this->siteView('auth/register', [
-            'pageTitle' => 'ثبت‌نام در پارسی بیت',
-        ]);
-    }
+        // شماره قبلاً ثبت شده است: فقط رمز عبور لازم است.
+        if ($exists) {
+            [$data, $errors] = $this->validateRequest($request, [
+                'password' => 'required',
+            ], ['password' => 'رمز عبور']);
 
-    public function register(Request $request): Response
-    {
-        if (!Settings::bool('registration_open', true)) {
-            return $this->error('ثبت‌نام کاربر جدید در حال حاضر غیرفعال است.', '/login');
+            if ($errors !== []) {
+                return $this->failedValidation($errors, [
+                    'mobile' => $mobile,
+                    'step' => 'password',
+                ], $nextPath);
+            }
+
+            $throttleKey = 'login:' . $request->ip() . ':' . $mobile;
+            $maxAttempts = (int) config('app.security.login_max_attempts', 8);
+            $lockSeconds = (int) config('app.security.login_lock_seconds', 900);
+
+            if (Throttle::tooMany($throttleKey, $maxAttempts, $lockSeconds)) {
+                $minutes = max(1, (int) ceil(Throttle::availableIn($throttleKey) / 60));
+                return $this->error(
+                    'تعداد تلاش‌های ناموفق زیاد است. لطفاً ' . fa_digits((string) $minutes) . ' دقیقه دیگر تلاش کنید.',
+                    '/login'
+                );
+            }
+
+            $attempt = Auth::attempt($mobile, (string) $data['password']);
+            if (!$attempt['ok']) {
+                Throttle::hit($throttleKey, $lockSeconds);
+                return $this->failedValidation(
+                    ['password' => $attempt['message']],
+                    ['mobile' => $mobile, 'step' => 'password'],
+                    $nextPath
+                );
+            }
+
+            Throttle::clear($throttleKey);
+            Auth::login((array) $attempt['user'], $request->bool('remember'));
+            Csrf::rotate();
+
+            return $this->success(
+                'خوش آمدید ' . ($attempt['user']['first_name'] ?? '') . '!',
+                $next !== '' ? $next : '/panel'
+            );
+        }
+
+        // شماره جدید: ساخت حساب.
+        if (!$registrationOpen) {
+            return $this->failedValidation(
+                ['mobile' => 'ثبت‌نام کاربر جدید در حال حاضر غیرفعال است. اگر حساب دارید وارد شوید.'],
+                ['mobile' => $mobile, 'step' => 'identify'],
+                $nextPath
+            );
         }
 
         [$data, $errors] = $this->validateRequest($request, [
             'first_name' => 'required|min:2|max:40',
             'last_name' => 'required|min:2|max:60',
-            'mobile' => 'required|mobile',
-            'password' => 'required|min:8|confirmed',
+            'password' => 'required|strong_password|confirmed',
         ], [
             'first_name' => 'نام',
             'last_name' => 'نام خانوادگی',
-            'mobile' => 'شماره موبایل',
             'password' => 'رمز عبور',
         ]);
 
         $old = [
+            'mobile' => $mobile,
+            'step' => 'register',
             'first_name' => $request->string('first_name'),
             'last_name' => $request->string('last_name'),
-            'mobile' => $request->string('mobile'),
         ];
 
         if ($errors !== []) {
-            return $this->failedValidation($errors, $old, '/register');
+            return $this->failedValidation($errors, $old, $nextPath);
         }
 
-        if (UserRepository::exists((string) $data['mobile'])) {
-            return $this->failedValidation(['mobile' => 'این شماره موبایل قبلاً ثبت شده است.'], $old, '/register');
+        // اگر در همین فاصله شماره ثبت شده باشد، کاربر را به ورود هدایت می‌کنیم.
+        if (UserRepository::exists($mobile)) {
+            return $this->failedValidation(
+                ['mobile' => 'این شماره همین حالا ثبت شده است؛ رمز عبور را وارد کنید.'],
+                ['mobile' => $mobile, 'step' => 'password'],
+                $nextPath
+            );
         }
 
         $user = UserRepository::create([
-            'mobile' => (string) $data['mobile'],
+            'mobile' => $mobile,
             'first_name' => (string) $data['first_name'],
             'last_name' => (string) $data['last_name'],
             'password_hash' => password_hash((string) $data['password'], PASSWORD_DEFAULT),
@@ -143,9 +210,24 @@ final class AuthController extends Controller
         );
     }
 
+    public function redirectRegister(Request $request): Response
+    {
+        $next = $this->safeNext($request->string('next'));
+        return $this->redirect('/login' . ($next !== '' ? '?next=' . urlencode($next) : ''));
+    }
+
     public function logout(Request $request): Response
     {
         Auth::logout();
         return $this->success('با موفقیت خارج شدید.', '/');
+    }
+
+    /** فقط مسیر داخلی برای بازگشت بعد از ورود مجاز است. */
+    private function safeNext(string $next): string
+    {
+        if ($next === '' || !str_starts_with($next, '/') || str_starts_with($next, '//')) {
+            return '';
+        }
+        return $next;
     }
 }

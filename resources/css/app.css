@@ -386,6 +386,43 @@
     }
   }
 
+  .pb-input.is-invalid {
+    border-color: #fda4af;
+  }
+
+  .pb-password-bar {
+    height: 0.375rem;
+    flex: 1 1 0%;
+    border-radius: 9999px;
+    background: #e5e7eb;
+    transition: background-color 0.2s ease;
+  }
+
+  .pb-auth-rule {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    color: #6b7280;
+    transition: color 0.2s ease;
+  }
+
+  .pb-auth-rule::before {
+    content: "";
+    width: 0.375rem;
+    height: 0.375rem;
+    flex: 0 0 auto;
+    border-radius: 9999px;
+    background: #d1d5db;
+  }
+
+  .pb-auth-rule.is-ok {
+    color: #047857;
+  }
+
+  .pb-auth-rule.is-ok::before {
+    background: #10b981;
+  }
+
   .pb-scroll-x {
     @apply overflow-x-auto;
   }
