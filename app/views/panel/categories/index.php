@@ -52,11 +52,16 @@ use App\Support\View;
                         </td>
                         <td>
                             <div class="flex items-center justify-end gap-2">
-                                <a href="<?= e(url('/panel/categories/' . $category['id'] . '/edit')) ?>" class="text-[11px] text-black hover:text-black">ویرایش</a>
+                                <a href="<?= e(url('/panel/categories/' . $category['id'] . '/edit')) ?>"
+                                   class="pb-icon-btn" title="ویرایش" aria-label="ویرایش">
+                                    <?= View::capture('components/icon', ['name' => 'edit', 'size' => 15]) ?>
+                                </a>
                                 <form method="post" action="<?= e(url('/panel/categories/' . $category['id'] . '/delete')) ?>"
                                       onsubmit="return confirm('این دسته حذف شود؟');">
                                     <?= csrf_field() ?>
-                                    <button type="submit" class="text-[11px] text-rose-600 hover:text-rose-700">حذف</button>
+                                    <button type="submit" class="pb-icon-btn-danger" title="حذف" aria-label="حذف">
+                                        <?= View::capture('components/icon', ['name' => 'trash', 'size' => 15]) ?>
+                                    </button>
                                 </form>
                             </div>
                         </td>

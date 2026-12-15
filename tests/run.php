@@ -699,10 +699,40 @@ test('داشبورد مدیریت و صفحات ادمین باز می‌شون�
     same(200, $dashboard->status, $dashboard->body);
     contains('نمای کلی سامانه', $dashboard->body);
 
-    foreach (['/panel/providers', '/panel/providers/create', '/panel/providers/import', '/panel/models', '/panel/models/create', '/panel/categories', '/panel/categories/create', '/panel/logs', '/panel/users', '/panel/users/create', '/panel/settings', '/panel/profile'] as $path) {
+    foreach (['/panel/providers', '/panel/providers/create', '/panel/providers/import', '/panel/models', '/panel/models/create', '/panel/categories', '/panel/categories/create', '/panel/logs', '/panel/users', '/panel/users/create', '/panel/settings', '/panel/profile', '/panel/password'] as $path) {
         $response = http('GET', $path);
         same(200, $response->status, $path . ' → ' . mb_substr(strip_tags($response->body), 0, 300));
     }
+});
+
+test('پروفایل ساده است و تغییر رمز صفحه مجزا دارد', function (): void {
+    Auth::logout();
+    Installer::ensureAdmin('09120000000', 'AdminPass123');
+    $admin = UserRepository::findByMobile('09120000000');
+    check($admin !== null, 'مدیر پیدا نشد');
+    Auth::login($admin, false);
+
+    $profile = http('GET', '/panel/profile');
+    same(200, $profile->status);
+    check(!str_contains($profile->body, 'وزن فونت'), 'وزن فونت نباید در پروفایل باشد');
+    contains('/panel/password', $profile->body);
+
+    $password = http('GET', '/panel/password');
+    same(200, $password->status);
+    contains('رمز فعلی', $password->body);
+});
+
+test('چیدمان پنل ساده شده و عبارت ساعت تهران حذف شده است', function (): void {
+    $dashboard = http('GET', '/panel');
+    same(200, $dashboard->status);
+    check(!str_contains($dashboard->body, 'ساعت تهران'), 'عبارت ساعت تهران نباید نمایش داده شود');
+    check(!str_contains($dashboard->body, 'data-clock'), 'ساعت زنده نباید در هدر باشد');
+
+    $chat = http('GET', '/panel/chat');
+    same(200, $chat->status);
+    check(!str_contains($chat->body, 'دسته‌های موجود'), 'لیست دسته‌ها نباید در صفحه چت باشد');
+    check(!str_contains($chat->body, 'پاسخ‌ها ممکن است ناقص'), 'متن هشدار نباید در صفحه چت باشد');
+    contains('id="chat-model"', $chat->body);
 });
 
 test('صفحات ویرایش و جزئیات با شناسه واقعی باز می‌شوند', function (): void {

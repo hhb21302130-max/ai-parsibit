@@ -73,7 +73,7 @@ final class UserController extends Controller
             'is_active' => $request->bool('is_active') || $request->input('is_active') === null ? 1 : 0,
             'chat_daily_limit' => (int) ($data['chat_daily_limit'] ?? 10),
             'api_daily_limit' => (int) ($data['api_daily_limit'] ?? 10),
-            'font_weight' => 400,
+            'font_weight' => 500,
         ]);
 
         return $this->success('کاربر جدید ساخته شد.', '/panel/users');
@@ -109,7 +109,6 @@ final class UserController extends Controller
             'plan' => 'required|in:free,monthly',
             'chat_daily_limit' => 'nullable|int',
             'api_daily_limit' => 'nullable|int',
-            'font_weight' => 'nullable|int',
         ], [
             'first_name' => 'نام',
             'last_name' => 'نام خانوادگی',
@@ -135,7 +134,6 @@ final class UserController extends Controller
             'is_active' => $request->bool('is_active') ? 1 : 0,
             'chat_daily_limit' => (int) ($data['chat_daily_limit'] ?? $user['chat_daily_limit']),
             'api_daily_limit' => (int) ($data['api_daily_limit'] ?? $user['api_daily_limit']),
-            'font_weight' => (int) ($data['font_weight'] ?? $user['font_weight']),
         ];
 
         if (!empty($data['password'])) {

@@ -14,7 +14,7 @@ return [
         'default_api_daily_limit' => '10',
 
         // ظاهر
-        'default_font_weight' => '400',
+        'default_font_weight' => '500',
         'allowed_font_weights' => '300,400,500,600,700',
         'show_landing_models' => '1',
 
@@ -96,21 +96,6 @@ return [
                     'type' => 'number',
                     'min' => 2,
                     'max' => 200,
-                ],
-            ],
-        ],
-        'appearance' => [
-            'title' => 'ظاهر و فونت',
-            'items' => [
-                'default_font_weight' => [
-                    'label' => 'وزن پیش‌فرض فونت (کاربران جدید)',
-                    'type' => 'select',
-                    'options' => ['300' => 'نازک ۳۰۰', '400' => 'معمولی ۴۰۰', '500' => 'متوسط ۵۰۰', '600' => 'نیمه‌ضخیم ۶۰۰', '700' => 'ضخیم ۷۰۰'],
-                ],
-                'allowed_font_weights' => [
-                    'label' => 'وزن‌های مجاز فونت',
-                    'type' => 'text',
-                    'help' => 'با کاما جدا کنید. مثلاً: 300,400,500,600,700',
                 ],
             ],
         ],

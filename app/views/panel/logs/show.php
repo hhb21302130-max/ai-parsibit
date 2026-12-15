@@ -8,7 +8,7 @@
     <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
             <h1 class="text-lg font-semibold text-black">لاگ #<?= fa_digits((string) $log['id']) ?></h1>
-            <p class="mt-1 text-xs text-black"><?= e(jdatetime((string) $log['created_at'])) ?> · به وقت تهران</p>
+            <p class="mt-1 text-xs text-black"><?= e(jdatetime((string) $log['created_at'])) ?></p>
         </div>
         <a href="<?= e(url('/panel/logs')) ?>" class="pb-btn-ghost text-xs">بازگشت به لاگ‌ها</a>
     </div>

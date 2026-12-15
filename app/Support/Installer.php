@@ -306,7 +306,7 @@ final class Installer
             'is_active' => 1,
             'chat_daily_limit' => 0,
             'api_daily_limit' => 0,
-            'font_weight' => 400,
+            'font_weight' => 500,
         ]);
         return true;
     }

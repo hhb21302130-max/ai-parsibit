@@ -5,7 +5,7 @@ use App\Support\Jalali;
 use App\Support\View;
 
 $user = Auth::user();
-$weight = (int) ($user['font_weight'] ?? setting('default_font_weight', 400));
+$weight = 500;
 $title = $pageTitle ?? (string) config('app.name');
 $description = 'API رایگان هوش مصنوعی پارسی بیت؛ دسترسی به بهترین مدل‌های هوش مصنوعی جهان با یک کلید و خروجی استاندارد OpenAI.';
 $path = current_path();

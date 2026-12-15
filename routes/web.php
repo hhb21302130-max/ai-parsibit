@@ -57,7 +57,8 @@ return static function (Router $router): void {
 
     $router->get('/panel/profile', [ProfileController::class, 'index'], ['auth']);
     $router->post('/panel/profile', [ProfileController::class, 'update'], ['auth', 'csrf']);
-    $router->post('/panel/profile/password', [ProfileController::class, 'password'], ['auth', 'csrf']);
+    $router->get('/panel/password', [ProfileController::class, 'passwordForm'], ['auth']);
+    $router->post('/panel/password', [ProfileController::class, 'password'], ['auth', 'csrf']);
 
     // ---------- مدیریت: سرویس‌دهنده‌ها ----------
     $router->get('/panel/providers', [ProviderController::class, 'index'], ['auth', 'admin']);

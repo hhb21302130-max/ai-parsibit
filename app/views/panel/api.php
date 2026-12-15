@@ -100,7 +100,9 @@ $python = "from openai import OpenAI\n\n"
                                     <form method="post" action="<?= e(url('/panel/api/tokens/' . $token['id'] . '/revoke')) ?>"
                                           onsubmit="return confirm('این کلید غیرفعال شود؟ درخواست‌های آن متوقف می‌شوند.');">
                                         <?= csrf_field() ?>
-                                        <button type="submit" class="text-xs text-rose-600 hover:text-rose-700">غیرفعال‌سازی</button>
+                                        <button type="submit" class="pb-icon-btn-danger" title="غیرفعال‌سازی" aria-label="غیرفعال‌سازی">
+                                            <?= View::capture('components/icon', ['name' => 'trash', 'size' => 15]) ?>
+                                        </button>
                                     </form>
                                 <?php endif; ?>
                             </td>

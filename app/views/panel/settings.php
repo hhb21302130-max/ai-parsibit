@@ -55,7 +55,7 @@
                                            class="pb-input" value="<?= e($current) ?>">
                                 <?php else: ?>
                                     <input id="<?= e($inputId) ?>" name="<?= e($key) ?>" class="pb-input" value="<?= e($current) ?>"
-                                           dir="<?= $key === 'allowed_font_weights' || $key === 'cooldown_steps_5xx' ? 'ltr' : 'auto' ?>">
+                                           dir="<?= $key === 'cooldown_steps_5xx' ? 'ltr' : 'auto' ?>">
                                 <?php endif; ?>
                                 <?php if (!empty($definition['help'])): ?>
                                     <p class="mt-1 text-[11px] leading-5 text-black"><?= e($definition['help']) ?></p>

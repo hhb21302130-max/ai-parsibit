@@ -222,6 +222,23 @@
     @apply overflow-x-auto;
   }
 
+  /* منوی کاربر در هدر: حذف نشانگر پیش‌فرض summary */
+  .pb-user-menu summary {
+    list-style: none;
+  }
+
+  .pb-user-menu summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .pb-icon-btn {
+    @apply inline-flex size-8 items-center justify-center rounded-lg border border-gray-200 bg-white text-black transition hover:border-brand-300 hover:text-brand-600;
+  }
+
+  .pb-icon-btn-danger {
+    @apply inline-flex size-8 items-center justify-center rounded-lg border border-gray-200 bg-white text-rose-600 transition hover:border-rose-200 hover:bg-rose-50;
+  }
+
   .pb-stat {
     @apply flex flex-col gap-1 rounded-2xl border border-gray-200 bg-white p-4;
   }

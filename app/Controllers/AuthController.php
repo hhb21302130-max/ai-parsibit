@@ -125,7 +125,7 @@ final class AuthController extends Controller
             'role' => 'user',
             'plan' => 'free',
             'is_active' => 1,
-            'font_weight' => Settings::int('default_font_weight', 400),
+            'font_weight' => Settings::int('default_font_weight', 500),
             'chat_daily_limit' => Settings::int('default_chat_daily_limit', 10),
             'api_daily_limit' => Settings::int('default_api_daily_limit', 10),
         ]);

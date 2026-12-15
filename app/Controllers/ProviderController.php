@@ -20,21 +20,11 @@ final class ProviderController extends Controller
     public function index(Request $request): Response
     {
         $providers = ProviderRepository::all();
-        $keys = [];
-        foreach ($providers as $provider) {
-            $keys[(int) $provider['id']] = ProviderKeyRepository::forProvider((int) $provider['id']);
-        }
 
         return $this->view('panel/providers/index', [
             'pageTitle' => 'لیست سایت‌ها (سرویس‌دهنده‌ها)',
             'providers' => $providers,
-            'keys' => $keys,
             'drivers' => AdapterFactory::options(),
-            'stats' => [
-                'total' => count($providers),
-                'active' => count(array_filter($providers, static fn (array $p): bool => (int) $p['is_active'] === 1)),
-                'problems' => ProviderKeyRepository::countProblems(),
-            ],
         ]);
     }
 

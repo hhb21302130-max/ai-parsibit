@@ -178,7 +178,7 @@ cooldown ──(خطای مکرر یا 401/404)──▶ disabled (نیازمن�
 | `users` | `role`, `plan`, `font_weight`, `chat_daily_limit`, `api_daily_limit` |
 | `api_keys` | `token_prefix` + `token_hash` (هرگز توکن خام) |
 | `logs` | پرامپت/پاسخ/توکن/تلاش/مدت/IP/خطا؛ ایندکس روی تاریخ و کاربر |
-| `usage_daily` | یکتا بر (کاربر، روز تهران، نوع)؛ شمارنده مصرف |
+| `usage_daily` | یکتا بر (کاربر، روز ایران، نوع)؛ شمارنده مصرف |
 | `settings` | کلید/مقدار متنی با کش |
 
 همه زمان‌ها در دیتابیس **UTC** و از نوع `DATETIME` (در SQLite: `TEXT`) هستند. روز سهمیه با `Asia/Tehran` محاسبه می‌شود.
