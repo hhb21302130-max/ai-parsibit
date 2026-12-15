@@ -7,8 +7,8 @@ $message = (string) ($message ?? 'خطای نامشخص');
     <div class="pb-container">
         <div class="mx-auto max-w-lg pb-card-pad text-center">
             <p class="text-5xl font-bold text-brand-500"><?= fa_digits((string) $status) ?></p>
-            <h1 class="mt-4 text-lg font-semibold text-gray-900"><?= e($message) ?></h1>
-            <p class="mt-2 text-xs leading-6 text-gray-500">
+            <h1 class="mt-4 text-lg font-semibold text-black"><?= e($message) ?></h1>
+            <p class="mt-2 text-xs leading-6 text-black">
                 اگر مشکل ادامه داشت با پشتیبانی پارسی بیت تماس بگیرید.
             </p>
             <div class="mt-6 flex flex-wrap justify-center gap-2">

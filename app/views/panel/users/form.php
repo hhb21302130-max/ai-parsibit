@@ -22,8 +22,8 @@ $isActive = isset($old['is_active']) ? (bool) $old['is_active'] : (!$isEdit || (
 <div class="space-y-5">
     <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-            <h1 class="text-lg font-semibold text-gray-900"><?= $isEdit ? 'ویرایش کاربر' : 'افزودن کاربر' ?></h1>
-            <p class="mt-1 text-xs text-gray-500">سهمیه روزانه بر مبنای نیمه‌شب تهران محاسبه می‌شود.</p>
+            <h1 class="text-lg font-semibold text-black"><?= $isEdit ? 'ویرایش کاربر' : 'افزودن کاربر' ?></h1>
+            <p class="mt-1 text-xs text-black">سهمیه روزانه بر مبنای نیمه‌شب تهران محاسبه می‌شود.</p>
         </div>
         <a href="<?= e(url('/panel/users')) ?>" class="pb-btn-ghost text-xs">بازگشت</a>
     </div>
@@ -96,7 +96,7 @@ $isActive = isset($old['is_active']) ? (bool) $old['is_active'] : (!$isEdit || (
             </div>
         <?php endif; ?>
 
-        <label class="inline-flex cursor-pointer items-center gap-2 text-sm text-gray-700">
+        <label class="inline-flex cursor-pointer items-center gap-2 text-sm text-black">
             <input type="checkbox" name="is_active" value="1" <?= $isActive ? 'checked' : '' ?>
                    class="size-4 rounded border-gray-300 text-brand-500 focus:ring-brand-500">
             حساب فعال باشد

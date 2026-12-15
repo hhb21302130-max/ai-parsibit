@@ -34,8 +34,8 @@ $flag = static function (string $key, bool $default) use ($model, $old, $isEdit)
 <div class="space-y-5">
     <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-            <h1 class="text-lg font-semibold text-gray-900"><?= $isEdit ? 'ویرایش مدل' : 'افزودن مدل' ?></h1>
-            <p class="mt-1 text-xs text-gray-500">هر مدل به یک سرویس‌دهنده تعلق دارد و می‌تواند در چند دسته عضو باشد.</p>
+            <h1 class="text-lg font-semibold text-black"><?= $isEdit ? 'ویرایش مدل' : 'افزودن مدل' ?></h1>
+            <p class="mt-1 text-xs text-black">هر مدل به یک سرویس‌دهنده تعلق دارد و می‌تواند در چند دسته عضو باشد.</p>
         </div>
         <a href="<?= e(url('/panel/models')) ?>" class="pb-btn-ghost text-xs">بازگشت به لیست</a>
     </div>
@@ -88,22 +88,22 @@ $flag = static function (string $key, bool $default) use ($model, $old, $isEdit)
             </div>
 
             <div class="grid gap-3 sm:grid-cols-2">
-                <label class="flex cursor-pointer items-center gap-2 text-sm text-gray-700">
+                <label class="flex cursor-pointer items-center gap-2 text-sm text-black">
                     <input type="checkbox" name="supports_json" value="1" <?= $flag('supports_json', true) ? 'checked' : '' ?>
                            class="size-4 rounded border-gray-300 text-brand-500 focus:ring-brand-500">
                     از خروجی JSON پشتیبانی می‌کند
                 </label>
-                <label class="flex cursor-pointer items-center gap-2 text-sm text-gray-700">
+                <label class="flex cursor-pointer items-center gap-2 text-sm text-black">
                     <input type="checkbox" name="supports_stream" value="1" <?= $flag('supports_stream', true) ? 'checked' : '' ?>
                            class="size-4 rounded border-gray-300 text-brand-500 focus:ring-brand-500">
                     از استریم پشتیبانی می‌کند
                 </label>
-                <label class="flex cursor-pointer items-center gap-2 text-sm text-gray-700">
+                <label class="flex cursor-pointer items-center gap-2 text-sm text-black">
                     <input type="checkbox" name="is_active" value="1" <?= $flag('is_active', true) ? 'checked' : '' ?>
                            class="size-4 rounded border-gray-300 text-brand-500 focus:ring-brand-500">
                     مدل فعال است
                 </label>
-                <label class="flex cursor-pointer items-center gap-2 text-sm text-gray-700">
+                <label class="flex cursor-pointer items-center gap-2 text-sm text-black">
                     <input type="checkbox" name="is_direct" value="1" <?= $flag('is_direct', true) ? 'checked' : '' ?>
                            class="size-4 rounded border-gray-300 text-brand-500 focus:ring-brand-500">
                     فراخوانی مستقیم مجاز است
@@ -122,8 +122,8 @@ $flag = static function (string $key, bool $default) use ($model, $old, $isEdit)
         </section>
 
         <section class="pb-card p-5">
-            <h2 class="text-sm font-semibold text-gray-900">عضویت در دسته‌ها</h2>
-            <p class="mt-1 text-xs leading-6 text-gray-500">
+            <h2 class="text-sm font-semibold text-black">عضویت در دسته‌ها</h2>
+            <p class="mt-1 text-xs leading-6 text-black">
                 عدد اولویت در هر دسته تعیین می‌کند مدل با چه ترتیبی انتخاب شود (عدد کمتر = اولویت بالاتر).
                 خالی بگذارید تا مدل در آن دسته نباشد.
             </p>
@@ -132,8 +132,8 @@ $flag = static function (string $key, bool $default) use ($model, $old, $isEdit)
                 <?php foreach ($categories as $category): ?>
                     <div class="flex items-center justify-between gap-3 rounded-xl border border-gray-100 px-3 py-2">
                         <div class="min-w-0">
-                            <p class="truncate text-xs font-medium text-gray-800"><?= e($category['name_fa']) ?></p>
-                            <p dir="ltr" class="text-left text-[10px] text-gray-400"><?= e($category['slug']) ?></p>
+                            <p class="truncate text-xs font-medium text-black"><?= e($category['name_fa']) ?></p>
+                            <p dir="ltr" class="text-left text-[10px] text-black"><?= e($category['slug']) ?></p>
                         </div>
                         <input type="number" min="0" max="999" name="category_priority[<?= (int) $category['id'] ?>]"
                                value="<?= isset($selected[(int) $category['id']]) ? (int) $selected[(int) $category['id']] : '' ?>"

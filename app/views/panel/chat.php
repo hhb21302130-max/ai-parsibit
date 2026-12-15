@@ -15,8 +15,8 @@ $first = $categories[0]['slug'] ?? 'parsibit-auto';
                     <?= \App\Support\View::capture('components/icon', ['name' => 'chat', 'size' => 18]) ?>
                 </span>
                 <div>
-                    <p class="text-sm font-semibold text-gray-900">چت هوش مصنوعی</p>
-                    <p class="text-[11px] text-gray-400">پاسخ‌ها به صورت لحظه‌ای (استریم) دریافت می‌شوند.</p>
+                    <p class="text-sm font-semibold text-black">چت هوش مصنوعی</p>
+                    <p class="text-[11px] text-black">پاسخ‌ها به صورت لحظه‌ای (استریم) دریافت می‌شوند.</p>
                 </div>
             </div>
             <div class="flex items-center gap-2">
@@ -32,8 +32,8 @@ $first = $categories[0]['slug'] ?? 'parsibit-auto';
 
         <div id="chat-messages" class="flex-1 space-y-4 overflow-y-auto px-4 py-5" data-chat-messages>
             <div class="mx-auto max-w-md rounded-2xl border border-dashed border-gray-200 bg-gray-50/70 p-6 text-center" data-chat-empty>
-                <p class="text-sm font-medium text-gray-800">سلام 👋</p>
-                <p class="mt-2 text-xs leading-6 text-gray-500">
+                <p class="text-sm font-medium text-black">سلام 👋</p>
+                <p class="mt-2 text-xs leading-6 text-black">
                     سؤالی بنویسید تا از بهترین مدل سالم موجود پاسخ بگیرید.
                     می‌توانید مدل را از منوی بالا انتخاب کنید.
                 </p>
@@ -49,7 +49,7 @@ $first = $categories[0]['slug'] ?? 'parsibit-auto';
                     <span data-send-label>ارسال</span>
                 </button>
             </div>
-            <div class="mt-2 flex items-center justify-between text-[11px] text-gray-400">
+            <div class="mt-2 flex items-center justify-between text-[11px] text-black">
                 <span>Enter = ارسال · Shift+Enter = خط جدید</span>
                 <span id="chat-status" data-chat-status></span>
             </div>
@@ -58,22 +58,22 @@ $first = $categories[0]['slug'] ?? 'parsibit-auto';
 
     <aside class="space-y-4">
         <div class="pb-card p-4">
-            <h2 class="text-xs font-semibold text-gray-900">سهمیه امروز</h2>
-            <p class="mt-2 text-2xl font-semibold text-gray-900">
+            <h2 class="text-xs font-semibold text-black">سهمیه امروز</h2>
+            <p class="mt-2 text-2xl font-semibold text-black">
                 <?= $chatRemaining === null ? 'نامحدود' : fa_digits((string) $chatRemaining) ?>
             </p>
-            <p class="text-[11px] text-gray-400">
+            <p class="text-[11px] text-black">
                 <?= $chatLimit === null ? 'مدیر سیستم محدودیت ندارد.' : 'از ' . fa_digits((string) $chatLimit) . ' پیام مجاز امروز' ?>
             </p>
         </div>
 
         <div class="pb-card p-4">
-            <h2 class="text-xs font-semibold text-gray-900">دسته‌های موجود</h2>
+            <h2 class="text-xs font-semibold text-black">دسته‌های موجود</h2>
             <ul class="mt-3 space-y-2">
                 <?php foreach ($categories as $category): ?>
                     <li class="rounded-xl border border-gray-100 px-3 py-2">
-                        <p class="text-xs font-medium text-gray-800"><?= e($category['name_fa']) ?></p>
-                        <p dir="ltr" class="text-left text-[10px] text-gray-400"><?= e($category['slug']) ?></p>
+                        <p class="text-xs font-medium text-black"><?= e($category['name_fa']) ?></p>
+                        <p dir="ltr" class="text-left text-[10px] text-black"><?= e($category['slug']) ?></p>
                     </li>
                 <?php endforeach; ?>
             </ul>

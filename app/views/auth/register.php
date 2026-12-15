@@ -8,11 +8,11 @@ $field = static fn (string $key): string => 'pb-input' . (isset($errors[$key]) ?
     <div class="pb-container">
         <div class="mx-auto grid w-full max-w-4xl gap-8 lg:grid-cols-[1fr_1.1fr] lg:items-center">
             <div class="hidden lg:block">
-                <h1 class="text-2xl font-bold text-gray-900">ساخت حساب رایگان</h1>
-                <p class="mt-3 text-sm leading-7 text-gray-600">
+                <h1 class="text-2xl font-bold text-black">ساخت حساب رایگان</h1>
+                <p class="mt-3 text-sm leading-7 text-black">
                     بعد از ثبت‌نام، پیشخوان، صفحه چت و کلید API اختصاصی شما بلافاصله آماده می‌شود.
                 </p>
-                <ul class="mt-6 space-y-3 text-sm text-gray-600">
+                <ul class="mt-6 space-y-3 text-sm text-black">
                     <?php foreach ([
                         '۱۰ درخواست رایگان در روز',
                         'دسترسی به همه دسته‌های مدل',
@@ -54,7 +54,7 @@ $field = static fn (string $key): string => 'pb-input' . (isset($errors[$key]) ?
                     <label class="pb-label" for="password">رمز عبور</label>
                     <input id="password" name="password" type="password" class="<?= $field('password') ?>" required>
                     <?php if (isset($errors['password'])): ?><p class="mt-1.5 text-xs text-rose-600"><?= e($errors['password']) ?></p><?php endif; ?>
-                    <p class="mt-1.5 text-[11px] text-gray-400">حداقل ۸ کاراکتر؛ ترکیبی از حرف و عدد پیشنهاد می‌شود.</p>
+                    <p class="mt-1.5 text-[11px] text-black">حداقل ۸ کاراکتر؛ ترکیبی از حرف و عدد پیشنهاد می‌شود.</p>
                 </div>
 
                 <div>
@@ -64,7 +64,7 @@ $field = static fn (string $key): string => 'pb-input' . (isset($errors[$key]) ?
 
                 <button type="submit" class="pb-btn-primary w-full">ساخت حساب</button>
 
-                <p class="text-center text-xs text-gray-500">
+                <p class="text-center text-xs text-black">
                     حساب دارید؟ <a class="pb-link" href="<?= e(url('/login')) ?>">وارد شوید</a>
                 </p>
             </form>

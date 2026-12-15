@@ -20,8 +20,8 @@ $healthClass = [
 <div class="space-y-5">
     <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-            <h1 class="text-lg font-semibold text-gray-900">لیست مدل‌ها</h1>
-            <p class="mt-1 text-xs text-gray-500">
+            <h1 class="text-lg font-semibold text-black">لیست مدل‌ها</h1>
+            <p class="mt-1 text-xs text-black">
                 <?= fa_digits((string) $counts['total']) ?> مدل ثبت شده · <?= fa_digits((string) $counts['healthy']) ?> سالم
             </p>
         </div>
@@ -89,15 +89,15 @@ $healthClass = [
                 </thead>
                 <tbody>
                 <?php if ($models['items'] === []): ?>
-                    <tr><td colspan="7" class="py-8 text-center text-xs text-gray-500">مدلی با این فیلترها یافت نشد.</td></tr>
+                    <tr><td colspan="7" class="py-8 text-center text-xs text-black">مدلی با این فیلترها یافت نشد.</td></tr>
                 <?php endif; ?>
                 <?php foreach ($models['items'] as $model): ?>
                     <tr>
                         <td>
-                            <p class="text-xs font-medium text-gray-900"><?= e($model['display_name_fa'] !== '' ? $model['display_name_fa'] : $model['display_name']) ?></p>
-                            <p dir="ltr" class="mt-0.5 text-left text-[10px] text-gray-400"><?= e($model['model_code']) ?></p>
+                            <p class="text-xs font-medium text-black"><?= e($model['display_name_fa'] !== '' ? $model['display_name_fa'] : $model['display_name']) ?></p>
+                            <p dir="ltr" class="mt-0.5 text-left text-[10px] text-black"><?= e($model['model_code']) ?></p>
                         </td>
-                        <td class="text-xs text-gray-600"><?= e($model['provider_name']) ?></td>
+                        <td class="text-xs text-black"><?= e($model['provider_name']) ?></td>
                         <td>
                             <div class="flex flex-wrap gap-1">
                                 <?php foreach (($categoryMap[(int) $model['id']] ?? []) as $category): ?>
@@ -106,7 +106,7 @@ $healthClass = [
                                     </span>
                                 <?php endforeach; ?>
                                 <?php if (($categoryMap[(int) $model['id']] ?? []) === []): ?>
-                                    <span class="text-[10px] text-gray-400">—</span>
+                                    <span class="text-[10px] text-black">—</span>
                                 <?php endif; ?>
                             </div>
                         </td>
@@ -117,19 +117,19 @@ $healthClass = [
                                 <?php if ((int) $model['is_direct'] === 1): ?><span class="pb-chip">مستقیم</span><?php endif; ?>
                             </div>
                         </td>
-                        <td class="text-[11px] text-gray-500"><?= $model['context_window'] > 0 ? fa_digits((string) $model['context_window']) : '—' ?></td>
+                        <td class="text-[11px] text-black"><?= $model['context_window'] > 0 ? fa_digits((string) $model['context_window']) : '—' ?></td>
                         <td>
                             <span class="rounded-full border px-2 py-0.5 text-[10px] <?= $healthClass[$model['health_status']] ?? $healthClass['healthy'] ?>">
                                 <?= e($healthLabel[$model['health_status']] ?? $model['health_status']) ?>
                             </span>
-                            <?php if ((int) $model['is_active'] !== 1): ?><span class="text-[10px] text-gray-400">(غیرفعال)</span><?php endif; ?>
+                            <?php if ((int) $model['is_active'] !== 1): ?><span class="text-[10px] text-black">(غیرفعال)</span><?php endif; ?>
                         </td>
                         <td>
                             <div class="flex flex-col items-end gap-1">
                                 <div class="flex items-center gap-2">
                                     <button type="button" class="text-[11px] text-brand-600 hover:text-brand-700"
                                             data-test-model="<?= (int) $model['id'] ?>">تست سریع</button>
-                                    <a href="<?= e(url('/panel/models/' . $model['id'] . '/edit')) ?>" class="text-[11px] text-gray-600 hover:text-gray-900">ویرایش</a>
+                                    <a href="<?= e(url('/panel/models/' . $model['id'] . '/edit')) ?>" class="text-[11px] text-black hover:text-black">ویرایش</a>
                                     <form method="post" action="<?= e(url('/panel/models/' . $model['id'] . '/delete')) ?>"
                                           onsubmit="return confirm('این مدل حذف شود؟');">
                                         <?= csrf_field() ?>

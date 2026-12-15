@@ -18,8 +18,8 @@ $healthClass = [
 <div class="space-y-5">
     <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-            <h1 class="text-lg font-semibold text-gray-900">لیست سایت‌ها</h1>
-            <p class="mt-1 text-xs text-gray-500">
+            <h1 class="text-lg font-semibold text-black">لیست سایت‌ها</h1>
+            <p class="mt-1 text-xs text-black">
                 هر سایت با کلید اختصاصی خودش ثبت می‌شود؛ امکان ثبت چند کلید برای هر سرویس‌دهنده وجود دارد.
             </p>
         </div>
@@ -46,19 +46,19 @@ $healthClass = [
                 <div class="flex flex-wrap items-start justify-between gap-3 border-b border-gray-100 p-4 sm:p-5">
                     <div class="min-w-0">
                         <div class="flex flex-wrap items-center gap-2">
-                            <h2 class="text-sm font-semibold text-gray-900"><?= e($provider['name_fa']) ?></h2>
-                            <span dir="ltr" class="rounded-md bg-gray-100 px-2 py-0.5 text-[10px] text-gray-600"><?= e($provider['slug']) ?></span>
+                            <h2 class="text-sm font-semibold text-black"><?= e($provider['name_fa']) ?></h2>
+                            <span dir="ltr" class="rounded-md bg-gray-100 px-2 py-0.5 text-[10px] text-black"><?= e($provider['slug']) ?></span>
                             <span class="rounded-full border px-2 py-0.5 text-[10px] <?= $healthClass[$provider['health_status']] ?? $healthClass['healthy'] ?>">
                                 <?= e($healthLabel[$provider['health_status']] ?? $provider['health_status']) ?>
                             </span>
                             <?php if ((int) $provider['is_active'] !== 1): ?>
-                                <span class="rounded-full border border-gray-200 bg-gray-50 px-2 py-0.5 text-[10px] text-gray-500">غیرفعال</span>
+                                <span class="rounded-full border border-gray-200 bg-gray-50 px-2 py-0.5 text-[10px] text-black">غیرفعال</span>
                             <?php endif; ?>
                         </div>
-                        <p dir="ltr" class="mt-2 truncate text-left text-[11px] text-gray-400">
+                        <p dir="ltr" class="mt-2 truncate text-left text-[11px] text-black">
                             <?= e($provider['base_url'] !== '' ? $provider['base_url'] : '—') ?>
                         </p>
-                        <p class="mt-1 text-[11px] text-gray-500">
+                        <p class="mt-1 text-[11px] text-black">
                             نوع اتصال: <?= e($drivers[$provider['driver_type']] ?? $provider['driver_type']) ?>
                             · <?= fa_digits((string) $provider['keys_count']) ?> کلید فعال
                             · <?= fa_digits((string) $provider['models_count']) ?> مدل
@@ -101,27 +101,27 @@ $healthClass = [
                         </thead>
                         <tbody>
                         <?php if ($providerKeys === []): ?>
-                            <tr><td colspan="6" class="py-5 text-center text-xs text-gray-500">کلیدی ثبت نشده است.</td></tr>
+                            <tr><td colspan="6" class="py-5 text-center text-xs text-black">کلیدی ثبت نشده است.</td></tr>
                         <?php endif; ?>
                         <?php foreach ($providerKeys as $key): ?>
                             <tr>
-                                <td class="text-xs font-medium text-gray-800"><?= e($key['label']) ?></td>
-                                <td><code dir="ltr" class="text-[11px] text-gray-500"><?= e($key['key_hint']) ?></code></td>
+                                <td class="text-xs font-medium text-black"><?= e($key['label']) ?></td>
+                                <td><code dir="ltr" class="text-[11px] text-black"><?= e($key['key_hint']) ?></code></td>
                                 <td>
                                     <span class="rounded-full border px-2 py-0.5 text-[10px] <?= $healthClass[$key['health_status']] ?? $healthClass['healthy'] ?>">
                                         <?= e($healthLabel[$key['health_status']] ?? $key['health_status']) ?>
                                     </span>
                                     <?php if ((int) $key['is_active'] !== 1): ?>
-                                        <span class="text-[10px] text-gray-400">(غیرفعال)</span>
+                                        <span class="text-[10px] text-black">(غیرفعال)</span>
                                     <?php endif; ?>
                                 </td>
-                                <td class="whitespace-nowrap text-[11px] text-gray-500"><?= $key['last_used_at'] ? e(jdatetime((string) $key['last_used_at'])) : '—' ?></td>
+                                <td class="whitespace-nowrap text-[11px] text-black"><?= $key['last_used_at'] ? e(jdatetime((string) $key['last_used_at'])) : '—' ?></td>
                                 <td class="max-w-56 text-[11px] text-rose-600"><?= e((string) ($key['last_error_message'] ?? '')) ?></td>
                                 <td>
                                     <div class="flex flex-wrap items-center justify-end gap-2">
                                         <form method="post" action="<?= e(url('/panel/providers/' . $provider['id'] . '/keys/' . $key['id'] . '/toggle')) ?>">
                                             <?= csrf_field() ?>
-                                            <button type="submit" class="text-[11px] text-gray-600 hover:text-brand-600">
+                                            <button type="submit" class="text-[11px] text-black hover:text-brand-600">
                                                 <?= (int) $key['is_active'] === 1 ? 'غیرفعال‌سازی' : 'فعال‌سازی' ?>
                                             </button>
                                         </form>

@@ -5,7 +5,7 @@
  * @var string|null $textClass
  */
 $withText = $withText ?? true;
-$textClass = $textClass ?? 'text-base font-semibold text-gray-900';
+$textClass = $textClass ?? 'text-base font-semibold text-black';
 ?>
 <span class="inline-flex items-center gap-2">
     <span class="grid size-9 place-items-center rounded-xl bg-brand-500 text-white shadow-sm">

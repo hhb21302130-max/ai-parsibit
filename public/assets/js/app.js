@@ -133,7 +133,7 @@
 
     if (details.length) {
       const list = document.createElement('ul');
-      list.className = 'mt-2 space-y-1 text-[11px] text-gray-600';
+      list.className = 'mt-2 space-y-1 text-[11px] text-black';
       details.forEach((item) => {
         const li = document.createElement('li');
         li.className = 'flex items-start gap-1.5';
@@ -177,7 +177,7 @@
         const container = document.querySelector('[data-model-result="' + id + '"]');
         button.disabled = true;
         if (container) {
-          container.className = 'max-w-64 text-[10px] text-gray-500';
+          container.className = 'max-w-64 text-[10px] text-black';
           container.textContent = 'در حال تست…';
         }
         try {
@@ -259,7 +259,7 @@
         'max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-2.5 text-sm leading-7 ' +
         (role === 'user'
           ? 'bg-brand-500 text-white'
-          : 'border border-gray-200 bg-gray-50 text-gray-800');
+          : 'border border-gray-200 bg-gray-50 text-black');
       bubble.textContent = text;
       wrap.appendChild(bubble);
       messagesBox.appendChild(wrap);
