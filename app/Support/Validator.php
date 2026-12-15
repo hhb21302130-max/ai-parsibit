@@ -76,13 +76,41 @@ final class Validator
             'same' => ((string) ($input[$param] ?? '')) === $stringValue ? null : $label . ' با ' . $param . ' مطابقت ندارد.',
             'confirmed' => ((string) ($input[$field . '_confirmation'] ?? '')) === $stringValue ? null : 'تکرار ' . $label . ' مطابقت ندارد.',
             'email' => filter_var($stringValue, FILTER_VALIDATE_EMAIL) !== false ? null : $label . ' معتبر نیست.',
-            'mobile' => preg_match('/^09\d{9}$/', Str::normalizeMobile($stringValue)) === 1 ? null : 'شماره موبایل باید با ۰۹ شروع شده و ۱۱ رقم باشد.',
+            'mobile' => self::mobileError($stringValue),
+            'strong_password' => self::strongPasswordError($stringValue, $label),
             'url' => filter_var($stringValue, FILTER_VALIDATE_URL) !== false ? null : $label . ' باید یک آدرس معتبر باشد.',
             'alpha_dash' => preg_match('/^[a-zA-Z0-9\-_]+$/', $stringValue) === 1 ? null : $label . ' فقط می‌تواند شامل حروف انگلیسی، عدد، خط تیره و آندرلاین باشد.',
             'slug' => preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $stringValue) === 1 ? null : $label . ' باید با حروف کوچک انگلیسی و خط تیره باشد.',
             'date' => strtotime($stringValue) !== false ? null : $label . ' تاریخ معتبری نیست.',
             default => null,
         };
+    }
+
+
+    private static function mobileError(string $value): ?string
+    {
+        $mobile = str_replace([' ', '-', '(', ')', '+'], '', $value);
+        if (preg_match('/^09\d{9}$/', $mobile) !== 1) {
+            return 'شماره موبایل اشتباهه؛ باید ۱۱ رقم و با ۰۹ شروع شود.';
+        }
+        if (preg_match('/^09(\d)\1{8}$/', $mobile) === 1) {
+            return 'شماره موبایل اشتباهه؛ رقم‌های تکراری مجاز نیست.';
+        }
+        return null;
+    }
+
+    private static function strongPasswordError(string $value, string $label): ?string
+    {
+        if (mb_strlen($value) < 8) {
+            return $label . ' باید حداقل ' . fa_digits('8') . ' کاراکتر باشد.';
+        }
+        if (preg_match('/[a-z]/', $value) !== 1 || preg_match('/[A-Z]/', $value) !== 1) {
+            return $label . ' باید شامل حروف بزرگ و کوچک انگلیسی باشد.';
+        }
+        if (preg_match('/[!@#$%^&*()_\-+=\[\]{};\':"\\|,.<>\/?`~]/', $value) !== 1) {
+            return $label . ' باید شامل یک کاراکتر ویژه باشد.';
+        }
+        return null;
     }
 
     private static function between(string $value, ?string $param): bool

@@ -281,6 +281,15 @@ test('اعتبارسنجی موبایل و یکسان‌سازی ارقام', fu
     same('09123456789', \App\Support\Str::normalizeMobile('۰۹۱۲۳۴۵۶۷۸۹'));
     [, $errors2] = Validator::validate(['mobile' => '12345'], ['mobile' => 'required|mobile']);
     check(isset($errors2['mobile']), 'موبایل نامعتبر باید خطا بدهد');
+    [, $errors3] = Validator::validate(['mobile' => '09111111111'], ['mobile' => 'required|mobile']);
+    check(isset($errors3['mobile']), 'موبایل با ارقام تکراری باید خطا بدهد');
+    [, $errors4] = Validator::validate(['mobile' => '9121230000'], ['mobile' => 'required|mobile']);
+    check(isset($errors4['mobile']), 'موبایل ۱۰ رقمی نباید خودکار با صفر اصلاح شود');
+
+    [, $weak] = Validator::validate(['password' => 'weakpass'], ['password' => 'required|strong_password']);
+    check(isset($weak['password']), 'رمز ضعیف باید رد شود');
+    [, $strong] = Validator::validate(['password' => 'StrongPass!1'], ['password' => 'required|strong_password']);
+    same([], $strong, 'رمز قوی باید پذیرفته شود');
 });
 
 test('مسیریاب با پارامترهای مسیر', function (): void {
@@ -325,15 +334,67 @@ test('دسترسی به پنل بدون ورود هدایت می‌شود', func
     contains('/login', (string) ($response->headers['Location'] ?? ''));
 });
 
+test('شناسایی موبایل، نمایش فرم مناسب و رد موبایل نامعتبر', function (): void {
+    Auth::logout();
+    $invalid = http('POST', '/login', [
+        '_token' => Csrf::token(),
+        'mobile' => '09111111111',
+        'step' => 'identify',
+    ]);
+    same(302, $invalid->status);
+    $invalidPage = http('GET', '/login');
+    contains('موبایل اشتباهه', $invalidPage->body);
+    check(!str_contains($invalidPage->body, 'name="password"'), 'موبایل نامعتبر نباید فرم رمز را نشان دهد');
+
+    http('POST', '/login', [
+        '_token' => Csrf::token(),
+        'mobile' => '9121230000',
+        'step' => 'identify',
+    ]);
+    $missingZero = http('GET', '/login');
+    contains('باید ۱۱ رقم', $missingZero->body);
+    contains('value="9121230000"', $missingZero->body, 'ورودی ناقص باید بدون اصلاح خودکار نمایش داده شود');
+
+    $newMobile = http('POST', '/login', [
+        '_token' => Csrf::token(),
+        'mobile' => '09121230000',
+        'step' => 'identify',
+    ]);
+    same(200, $newMobile->status);
+    contains('تکمیل ثبت‌نام', $newMobile->body);
+    contains('data-auth-register', $newMobile->body);
+    contains('data-password-strength', $newMobile->body);
+    contains('data-password-rule="special"', $newMobile->body);
+    check(UserRepository::findByMobile('09121230000') === null, 'شناسایی نباید کاربر بسازد');
+});
+
+test('رمز ضعیف ثبت‌نام را انجام نمی‌دهد', function (): void {
+    Auth::logout();
+    $response = http('POST', '/login', [
+        '_token' => Csrf::token(),
+        'step' => 'register',
+        'first_name' => 'سارا',
+        'last_name' => 'محمدی',
+        'mobile' => '09121235555',
+        'password' => 'weakpass',
+        'password_confirmation' => 'weakpass',
+    ]);
+    same(302, $response->status);
+    check(UserRepository::findByMobile('09121235555') === null, 'کاربر با رمز ضعیف نباید ساخته شود');
+    $page = http('GET', '/login');
+    contains('رمز عبور باید شامل حروف بزرگ و کوچک انگلیسی باشد.', $page->body);
+});
+
 test('ثبت‌نام کامل: ساخت کاربر، کلید API و سهمیه', function (): void {
     Auth::logout();
-    $response = http('POST', '/register', [
+    $response = http('POST', '/login', [
         '_token' => Csrf::token(),
+        'step' => 'register',
         'first_name' => 'سارا',
         'last_name' => 'محمدی',
         'mobile' => '09121230000',
-        'password' => 'Secret12345',
-        'password_confirmation' => 'Secret12345',
+        'password' => 'StrongPass!1',
+        'password_confirmation' => 'StrongPass!1',
     ]);
 
     same(302, $response->status);
@@ -346,11 +407,25 @@ test('ثبت‌نام کامل: ساخت کاربر، کلید API و سهمیه
     check(Auth::check(), 'کاربر باید وارد شده باشد');
 });
 
+test('موبایل ثبت‌شده در مرحله دوم رمز می‌خواهد', function (): void {
+    Auth::logout();
+    $response = http('POST', '/login', [
+        '_token' => Csrf::token(),
+        'mobile' => '09121230000',
+        'step' => 'identify',
+    ]);
+    same(200, $response->status);
+    contains('رمز عبور را وارد کن', $response->body);
+    contains('name="password"', $response->body);
+    check(!str_contains($response->body, 'data-auth-register'), 'حساب موجود نباید فرم ثبت‌نام را ببیند');
+});
+
 test('رمز عبور اشتباه اجازه ورود نمی‌دهد', function (): void {
     Auth::logout();
     $response = http('POST', '/login', [
         '_token' => Csrf::token(),
         'mobile' => '09121230000',
+        'step' => 'login',
         'password' => 'wrong-password',
     ]);
     same(302, $response->status);
@@ -363,7 +438,8 @@ test('ورود با رمز صحیح و نمایش پیشخوان', function (): 
     $login = http('POST', '/login', [
         '_token' => Csrf::token(),
         'mobile' => '09121230000',
-        'password' => 'Secret12345',
+        'step' => 'login',
+        'password' => 'StrongPass!1',
         'remember' => '1',
     ]);
     same(302, $login->status);
@@ -955,15 +1031,18 @@ test('صفحه API در حالت دسترسی مستقیم تغییر می‌ک�
     check(!str_contains($off->body, 'دسترسی مستقیم فعال'), 'برچسب فعال نباید در حالت خاموش باشد');
 });
 
-test('صفحات عمومی ورود و ثبت‌نام باز می‌شوند', function (): void {
+test('صفحه یکپارچه ورود و ثبت‌نام باز می‌شود و مسیر قدیمی هدایت می‌کند', function (): void {
     Auth::logout();
     Settings::set('registration_open', '1');
     $login = http('GET', '/login');
     same(200, $login->status);
-    contains('ورود به پنل کاربری', $login->body);
+    contains('ورود یا ثبت‌نام', $login->body);
+    contains('data-auth-mobile-input', $login->body);
+    check(preg_match('/id="mobile"[^>]*placeholder=/', $login->body) !== 1, 'ورودی موبایل نباید placeholder داشته باشد');
+
     $register = http('GET', '/register');
-    same(200, $register->status);
-    contains('ساخت حساب رایگان', $register->body);
+    same(302, $register->status);
+    contains('/login', (string) ($register->headers['Location'] ?? ''));
 
     // بازگشت به نشست مدیر برای تست‌های بعدی
     $admin = UserRepository::findByMobile('09120000000');
@@ -1136,8 +1215,11 @@ test('تنظیمات: غیرفعال‌سازی ثبت‌نام صفحه را م
 
     Auth::logout();
     $registerPage = http('GET', '/register');
-    same(200, $registerPage->status);
-    contains('ثبت‌نام فعلاً بسته است', $registerPage->body);
+    same(302, $registerPage->status);
+    contains('/login', (string) ($registerPage->headers['Location'] ?? ''));
+    $loginPage = http('GET', '/login');
+    same(200, $loginPage->status);
+    contains('ثبت‌نام کاربر جدید فعلاً بسته است', $loginPage->body);
 });
 
 test('خطای ۴۰۴ برای مسیر ناموجود و نمایش صفحه خطا', function (): void {

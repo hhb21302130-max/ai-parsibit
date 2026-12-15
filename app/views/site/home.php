@@ -23,7 +23,7 @@ $snippet = "curl " . url('/v1/chat/completions') . " \\\n"
     . "  -d '{\"model\":\"{$heroCategory}\",\"messages\":[{\"role\":\"user\",\"content\":\"سلام!\"}]}'";
 
 $freeDaily = $freeDailyLimit > 0 ? fa_digits((string) $freeDailyLimit) : 'نامحدود';
-$ctaUrl = is_admin() || \App\Support\Auth::check() ? '/panel' : '/register';
+$ctaUrl = is_admin() || \App\Support\Auth::check() ? '/panel' : '/login';
 $ctaLabel = \App\Support\Auth::check() ? 'ورود به پنل' : 'شروع رایگان';
 
 $heroChat = [
