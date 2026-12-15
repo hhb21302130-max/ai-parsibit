@@ -35,6 +35,7 @@ use App\Services\Gateway\AdapterFactory;
 use App\Services\Gateway\GatewayService;
 use App\Services\Gateway\Testing\FakeHttpClient;
 use App\Services\ProviderTester;
+use App\Services\QuotaService;
 use App\Support\Auth;
 use App\Support\Config;
 use App\Support\Crypto;
@@ -404,6 +405,65 @@ test('صفحه چت و صفحه API برای کاربر عادی باز می‌�
     same(200, $api->status);
     contains('/v1/chat/completions', $api->body);
     contains('parsibit-auto', $api->body);
+    check(!str_contains($api->body, 'کلید بساز'), 'کارت‌های مرحله‌ای قدیمی باید حذف شوند');
+    check(!str_contains($api->body, 'نکته‌های ساده و محدودیت‌ها'), 'باکس نکته‌ها باید حذف شود');
+    contains('data-php-sample', $api->body);
+    contains('parsibitChat', $api->body);
+    contains('CURLOPT_WRITEFUNCTION', $api->body);
+});
+
+test('صفحه چت مدل‌های مستقیم و سهمیه تقریبی را نشان می‌دهد', function (): void {
+    Auth::logout();
+    Installer::ensureAdmin('09120000000', 'AdminPass123');
+    $admin = UserRepository::findByMobile('09120000000');
+    check($admin !== null, 'مدیر پیدا نشد');
+    Auth::login($admin, false);
+
+    $direct = Db::first('SELECT `model_code` FROM `models` WHERE `is_active` = 1 AND `is_direct` = 1 ORDER BY `id` ASC');
+    check($direct !== null, 'مدل مستقیم فعال پیدا نشد');
+
+    $chat = http('GET', '/panel/chat');
+    same(200, $chat->status);
+    contains('مدل‌های مستقیم', $chat->body);
+    contains((string) $direct['model_code'], $chat->body);
+    contains('data-chat-model-quota', $chat->body);
+    contains('modelQuotas', $chat->body);
+});
+
+test('نمودار هفت روزه مصرف از لاگ‌های واقعی پر می‌شود', function (): void {
+    Auth::logout();
+    Installer::ensureAdmin('09120000000', 'AdminPass123');
+    $admin = UserRepository::findByMobile('09120000000');
+    check($admin !== null, 'مدیر پیدا نشد');
+    Auth::login($admin, false);
+
+    $timezone = new DateTimeZone((string) config('app.timezone', 'Asia/Tehran'));
+    $today = (new DateTimeImmutable('now', $timezone))->format('Y-m-d');
+    $before = UsageRepository::used((int) $admin['id'], 'chat');
+    QuotaService::consume($admin, 'chat');
+    same($before + 1, UsageRepository::used((int) $admin['id'], 'chat'), 'مصرف مدیر هم باید ثبت شود');
+
+    LogRepository::create([
+        'user_id' => (int) $admin['id'],
+        'model_code' => 'test/dashboard-chart',
+        'virtual_model' => 'parsibit-auto',
+        'source' => 'chat',
+        'status' => 'success',
+        'prompt' => 'تست نمودار',
+        'response' => 'پاسخ',
+    ]);
+
+    $days = LogRepository::dailyBySourceForUser((int) $admin['id'], 7);
+    same(7, count($days));
+    $last = $days[6];
+    same($today, (string) $last['day']);
+    check((int) $last['chat'] >= 1, 'امروز باید حداقل یک چت داشته باشد');
+
+    $dashboard = http('GET', '/panel');
+    same(200, $dashboard->status);
+    contains('data-usage-day="' . $today . '"', $dashboard->body);
+    contains('data-chat="' . (string) $last['chat'] . '"', $dashboard->body);
+    check(!str_contains($dashboard->body, 'خوش آمدید'), 'هیروی خوش‌آمدگویی باید حذف شود');
 });
 
 test('ساخت و ابطال کلید API از پنل کاربر', function (): void {
@@ -876,15 +936,16 @@ test('صفحه API در حالت دسترسی مستقیم تغییر می‌ک�
     Settings::set('allow_direct_model_access', '1');
     $on = http('GET', '/panel/api');
     same(200, $on->status);
-    contains('نمونه فراخوانی مستقیم', $on->body);
-    contains((string) $direct['model_code'], $on->body);
     contains('مدل‌های مستقیم', $on->body);
+    contains('دسترسی مستقیم فعال', $on->body);
+    contains((string) $direct['model_code'], $on->body);
+    contains('data-php-sample', $on->body);
 
     Settings::set('allow_direct_model_access', '0');
     $off = http('GET', '/panel/api');
     same(200, $off->status);
-    contains('الان فقط مدل‌های مجازی', $off->body);
-    check(!str_contains($off->body, 'نمونه فراخوانی مستقیم'), 'بخش مستقیم باید در حالت خاموش مخفی شود');
+    contains('دسترسی مستقیم خاموش', $off->body);
+    check(!str_contains($off->body, 'دسترسی مستقیم فعال'), 'برچسب فعال نباید در حالت خاموش باشد');
 });
 
 test('صفحات عمومی ورود و ثبت‌نام باز می‌شوند', function (): void {

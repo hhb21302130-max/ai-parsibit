@@ -25,11 +25,12 @@ $freeDaily = $freeDailyLimit > 0 ? fa_digits((string) $freeDailyLimit) : 'نام
 $ctaUrl = is_admin() || \App\Support\Auth::check() ? '/panel' : '/register';
 $ctaLabel = \App\Support\Auth::check() ? 'ورود به پنل' : 'شروع رایگان';
 ?>
-<section class="relative overflow-hidden border-b border-gray-100">
+<section class="relative overflow-hidden border-b border-gray-100 bg-[#eaf4ff]" data-hero-glow>
     <div class="absolute inset-0 pb-hero-glow"></div>
-    <div class="absolute inset-0 pb-grid-lines opacity-40"></div>
+    <div class="pb-hero-mouse pointer-events-none absolute inset-0" data-hero-glow-layer></div>
     <div class="absolute -left-24 top-16 size-72 rounded-full bg-sky-100/60 blur-3xl"></div>
     <div class="absolute -right-16 bottom-0 size-64 rounded-full bg-brand-100/60 blur-3xl"></div>
+    <div class="absolute inset-0 pb-grid-lines opacity-70"></div>
 
     <div class="pb-container relative py-14 sm:py-20">
         <div class="grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr]">

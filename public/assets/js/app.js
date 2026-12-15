@@ -20,6 +20,37 @@
     });
   };
 
+  /* ---------- نور تعاملی هیرو ---------- */
+  const bindHeroGlow = () => {
+    const hero = document.querySelector('[data-hero-glow]');
+    const layer = hero ? hero.querySelector('[data-hero-glow-layer]') : null;
+    if (!hero || !layer) return;
+
+    let frame = 0;
+    let nextX = 72;
+    let nextY = 34;
+
+    const apply = () => {
+      frame = 0;
+      layer.style.setProperty('--hero-x', nextX.toFixed(2) + '%');
+      layer.style.setProperty('--hero-y', nextY.toFixed(2) + '%');
+    };
+
+    hero.addEventListener('pointermove', (event) => {
+      const rect = hero.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      nextX = Math.max(0, Math.min(100, ((event.clientX - rect.left) / rect.width) * 100));
+      nextY = Math.max(0, Math.min(100, ((event.clientY - rect.top) / rect.height) * 100));
+      if (!frame) frame = window.requestAnimationFrame(apply);
+    });
+
+    hero.addEventListener('pointerleave', () => {
+      nextX = 72;
+      nextY = 34;
+      if (!frame) frame = window.requestAnimationFrame(apply);
+    });
+  };
+
   /* ---------- سایدبار پنل ---------- */
   const bindSidebar = () => {
     const sidebar = document.getElementById('sidebar');
@@ -291,12 +322,26 @@
     const resetButton = document.getElementById('chat-reset');
     const sendButton = document.getElementById('chat-send');
     const statusNode = document.querySelector('[data-chat-status]');
+    const quotaNode = document.querySelector('[data-chat-model-quota]');
     if (!form || !input || !messagesBox) return;
 
     const endpoint = form.getAttribute('data-chat-endpoint');
     const emptyState = messagesBox.querySelector('[data-chat-empty]');
     const storageKey = (window.PB_CHAT && window.PB_CHAT.storageKey) || 'pb_chat_v1';
     const defaultModel = (window.PB_CHAT && window.PB_CHAT.defaultModel) || 'parsibit-auto';
+    const modelQuotas = (window.PB_CHAT && window.PB_CHAT.modelQuotas) || {};
+
+    const updateModelQuota = () => {
+      if (!quotaNode || !modelSelect) return;
+      const quota = modelQuotas[modelSelect.value];
+      if (quota) {
+        quotaNode.textContent =
+          'سهمیه تقریبی: ' + (quota.messages_label || 'نامشخص') +
+          (quota.reset_label ? ' · ریست: ' + quota.reset_label : '');
+      } else {
+        quotaNode.textContent = 'مدل آماده پارسی‌بیت؛ انتخاب خودکار بین چند مدل.';
+      }
+    };
 
     /** @type {{role:string, content:string}[]} */
     let history = [];
@@ -311,8 +356,15 @@
 
     if (modelSelect) {
       const savedModel = localStorage.getItem(storageKey + '_model');
-      if (savedModel) modelSelect.value = savedModel;
-      modelSelect.addEventListener('change', () => localStorage.setItem(storageKey + '_model', modelSelect.value));
+      if (savedModel) {
+        modelSelect.value = savedModel;
+        if (modelSelect.value !== savedModel) modelSelect.value = defaultModel;
+      }
+      modelSelect.addEventListener('change', () => {
+        localStorage.setItem(storageKey + '_model', modelSelect.value);
+        updateModelQuota();
+      });
+      updateModelQuota();
     }
 
     const persist = () => {
@@ -844,6 +896,7 @@
 
   const init = () => {
     bindMobileMenu();
+    bindHeroGlow();
     bindSidebar();
     bindClock();
     bindCopyButtons();

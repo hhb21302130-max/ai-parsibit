@@ -2,6 +2,8 @@
 /**
  * صفحه چت کاربران (استریم SSE از دروازه داخلی)
  * @var array<int, array<string, mixed>> $categories
+ * @var array<int, array<string, mixed>> $directModels
+ * @var array<string, array<string, string>> $modelQuotas
  */
 use App\Support\View;
 
@@ -38,14 +40,27 @@ $first = $categories[0]['slug'] ?? 'parsibit-auto';
                     <div class="flex min-w-0 items-center gap-2">
                         <label class="sr-only" for="chat-model">مدل</label>
                         <select id="chat-model" class="pb-select !w-auto !py-1.5 text-[11px]">
-                            <?php foreach ($categories as $category): ?>
-                                <option value="<?= e($category['slug']) ?>"><?= e($category['name_fa']) ?></option>
-                            <?php endforeach; ?>
+                            <optgroup label="مدل‌های آماده پارسی‌بیت">
+                                <?php foreach ($categories as $category): ?>
+                                    <option value="<?= e($category['slug']) ?>"><?= e($category['name_fa']) ?></option>
+                                <?php endforeach; ?>
+                            </optgroup>
+                            <?php if ($directModels !== []): ?>
+                                <optgroup label="مدل‌های مستقیم">
+                                    <?php foreach ($directModels as $model): ?>
+                                        <?php $modelName = (string) ($model['display_name_fa'] ?: $model['display_name'] ?: $model['model_code']); ?>
+                                        <option value="<?= e($model['model_code']) ?>"><?= e($modelName) ?> — <?= e($model['quota']['messages_label']) ?></option>
+                                    <?php endforeach; ?>
+                                </optgroup>
+                            <?php endif; ?>
                         </select>
                         <span id="chat-status" data-chat-status class="truncate text-[10px] text-black"></span>
                     </div>
                     <span class="hidden text-[10px] text-black sm:inline">Enter = ارسال</span>
                 </div>
+                <p data-chat-model-quota class="mt-1 truncate text-[10px] leading-5 text-black">
+                    مدل آماده پارسی‌بیت؛ انتخاب خودکار بین چند مدل.
+                </p>
             </div>
             <button type="submit" id="chat-send"
                     class="grid size-12 shrink-0 place-items-center rounded-xl bg-brand-500 text-white transition hover:bg-brand-600 disabled:opacity-50"
@@ -57,7 +72,8 @@ $first = $categories[0]['slug'] ?? 'parsibit-auto';
 </section>
 <script>
     window.PB_CHAT = {
-        defaultModel: <?= json_encode($first, JSON_UNESCAPED_UNICODE) ?>,
+        defaultModel: <?= json_encode($first, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
+        modelQuotas: <?= json_encode($modelQuotas, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
         storageKey: 'pb_chat_v1'
     };
 </script>
