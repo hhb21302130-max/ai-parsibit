@@ -230,7 +230,8 @@ test('تبدیل تاریخ شمسی برای تاریخ‌های شناخته�
 test('کاتالوگ پیش‌فرض مدل‌های جدید را دارد و مدل بازنشسته را غیرفعال می‌کند', function (): void {
     check(ModelRepository::findByCode('gemini-3.8-flash') !== null, 'مدل جدید Gemini باید در کاتالوگ باشد');
     check(ModelRepository::findByCode('openai/gpt-oss-120b') !== null, 'مدل جدید Groq باید در کاتالوگ باشد');
-    check(ModelRepository::findByCode('gpt-oss-120b') !== null, 'مدل جدید SambaNova باید در کاتالوگ باشد');
+    check(ModelRepository::findByCode('kilo-auto/free') !== null, 'مدل رایگان Kilo باید در کاتالوگ باشد');
+    check(ModelRepository::findByCode('MiniMaxAI/MiniMax-M2.7') !== null, 'مدل جدید Gonka باید در کاتالوگ باشد');
     check(ModelRepository::findByCode('gemini-2.5-flash') === null, 'مدل بازنشسته نباید در نصب تازه باشد');
 
     $provider = ProviderRepository::findBySlug('google-ai-studio');
@@ -255,6 +256,13 @@ test('پاسخ فقط-استدلالی (reasoning) خالی محسوب نمی‌
     ]]]);
     check(!$result->isEmpty(), 'پاسخ استدلالی نباید خالی باشد');
     same('سالم', $result->content);
+});
+
+test('مدل دمو بدون کلید API تست می‌شود', function (): void {
+    $demo = Db::first("SELECT `id` FROM `models` WHERE `model_code` = 'parsibit-demo-chat' LIMIT 1");
+    check($demo !== null, 'مدل دمو پیدا نشد');
+    $result = ProviderTester::testModel((int) $demo['id'], new FakeHttpClient());
+    check($result['ok'] === true, 'مدل دمو باید بدون کلید پاسخ دهد: ' . $result['message']);
 });
 
 test('رمزنگاری کلیدها (AES-256-GCM)', function (): void {

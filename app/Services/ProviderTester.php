@@ -32,6 +32,11 @@ final class ProviderTester
             return self::result(false, 'این سرویس‌دهنده غیرفعال است. ابتدا آن را فعال کنید.', 0);
         }
 
+        $adapter = AdapterFactory::make((string) $provider['driver_type']);
+        if ($adapter->isLocal()) {
+            return self::result(true, 'سرویس‌دهنده دمو آماده است.', 1);
+        }
+
         $keys = ProviderKeyRepository::forProvider($providerId, true);
         if ($keys === []) {
             return self::result(false, 'هیچ کلید API فعالی برای این سرویس‌دهنده ثبت نشده است.', 0);
@@ -46,12 +51,6 @@ final class ProviderTester
             $merged = AdapterFactory::mergeProviderExtra($provider, $keyRow);
             $startedAt = microtime(true);
             $latency = 0;
-
-            if ($adapter->isLocal()) {
-                $anySuccess = true;
-                $details[] = ['key' => $keyRow['label'], 'ok' => true, 'message' => 'سرویس‌دهنده دمو آماده است.', 'latency_ms' => 1];
-                continue;
-            }
 
             $apiKey = ProviderKeyRepository::plainKey($keyRow);
             if ($apiKey === null || $apiKey === '') {
@@ -134,9 +133,10 @@ final class ProviderTester
                 continue;
             }
 
+            @set_time_limit(120);
             $response = $http->post($prepared->url, $prepared->headers, $prepared->bodyJson(), [
                 'connect_timeout' => (int) Settings::get('connect_timeout', '5'),
-                'timeout' => 30,
+                'timeout' => max(60, (int) Settings::get('nonstream_timeout', '60')),
             ]);
             $latency = (int) round((microtime(true) - $attemptStarted) * 1000);
 
@@ -185,24 +185,26 @@ final class ProviderTester
             return ['ok' => false, 'message' => 'مدل یافت نشد.', 'latency_ms' => 0, 'content' => '', 'status' => 0];
         }
 
-        $keys = ProviderKeyRepository::forProvider((int) $model['provider_id'], true);
-        if ($keys === []) {
-            return ['ok' => false, 'message' => 'برای سرویس‌دهنده این مدل، کلید فعالی ثبت نشده است.', 'latency_ms' => 0, 'content' => '', 'status' => 0];
-        }
-
         $adapter = AdapterFactory::make((string) $model['driver_type']);
-        $keyRow = $keys[0];
-
         if ($adapter->isLocal()) {
             $result = $adapter->respond([
                 'messages' => [['role' => 'user', 'content' => 'تست مدل دمو']],
                 '_model_code' => $model['model_code'],
             ]);
             ModelRepository::markHealthy($modelId);
-            ProviderKeyRepository::markHealthy((int) $keyRow['id']);
             return ['ok' => true, 'message' => 'مدل دمو آماده است.', 'latency_ms' => 1, 'content' => $result->content, 'status' => 200];
         }
 
+        $keys = ProviderKeyRepository::forProvider((int) $model['provider_id'], true);
+        if ($keys === []) {
+            return ['ok' => false, 'message' => 'برای سرویس‌دهنده این مدل، کلید فعالی ثبت نشده است.', 'latency_ms' => 0, 'content' => '', 'status' => 0];
+        }
+
+        $keyRow = $keys[0];
+
+        // مدل‌های استدلالی ممکن است دیر پاسخ دهند؛ سقف اجرای تست را بالا می‌بریم.
+        @set_time_limit(180);
+        $testTimeout = max(90, (int) Settings::get('nonstream_timeout', '60'));
         $startedAt = microtime(true);
         $lastMessage = 'کلید API قابل رمزگشایی نیست.';
         $lastStatus = 0;
@@ -232,7 +234,7 @@ final class ProviderTester
 
             $response = $http->post($prepared->url, $prepared->headers, $prepared->bodyJson(), [
                 'connect_timeout' => (int) Settings::get('connect_timeout', '5'),
-                'timeout' => 30,
+                'timeout' => $testTimeout,
             ]);
 
             if ($response->isSuccess() && !isset($response->json()['error'])) {

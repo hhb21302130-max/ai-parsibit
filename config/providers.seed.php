@@ -45,9 +45,9 @@ return [
             'site_url' => 'https://cloud.sambanova.ai/apis',
             'sort_order' => 3,
             'models' => [
-                ['code' => 'gpt-oss-120b', 'name' => 'GPT OSS 120B (SambaNova)', 'name_fa' => 'جی‌پی‌تی اواس‌اس ۱۲۰B', 'context' => 128000, 'max_tokens' => 32768, 'json' => 1, 'cats' => ['auto' => 5, 'persian' => 5, 'smart' => 5]],
-                ['code' => 'DeepSeek-V3.1', 'name' => 'DeepSeek V3.1', 'name_fa' => 'دیپ‌سیک V3.1', 'context' => 128000, 'max_tokens' => 32768, 'json' => 1, 'cats' => ['auto' => 6, 'smart' => 4]],
-                ['code' => 'MiniMax-M2.7', 'name' => 'MiniMax M2.7', 'name_fa' => 'مینی‌مکس M2.7', 'context' => 192000, 'max_tokens' => 32768, 'json' => 1, 'cats' => ['auto' => 7, 'persian' => 6, 'smart' => 6]],
+                ['code' => 'gpt-oss-120b', 'name' => 'GPT OSS 120B (SambaNova)', 'name_fa' => 'جی‌پی‌تی اواس‌اس ۱۲۰B', 'context' => 128000, 'max_tokens' => 32768, 'json' => 1, 'is_active' => 0, 'notes' => 'SambaNova برای این حساب روش پرداخت می‌خواهد؛ پس از افزودن کارت، مدل را از ویرایش فعال کنید.', 'cats' => ['auto' => 5, 'persian' => 5, 'smart' => 5]],
+                ['code' => 'DeepSeek-V3.1', 'name' => 'DeepSeek V3.1', 'name_fa' => 'دیپ‌سیک V3.1', 'context' => 128000, 'max_tokens' => 32768, 'json' => 1, 'is_active' => 0, 'notes' => 'افزودن روش پرداخت در SambaNova لازم است.', 'cats' => ['auto' => 6, 'smart' => 4]],
+                ['code' => 'MiniMax-M2.7', 'name' => 'MiniMax M2.7', 'name_fa' => 'مینی‌مکس M2.7', 'context' => 192000, 'max_tokens' => 32768, 'json' => 1, 'is_active' => 0, 'notes' => 'افزودن روش پرداخت در SambaNova لازم است.', 'cats' => ['auto' => 7, 'persian' => 6, 'smart' => 6]],
             ],
         ],
         [
@@ -57,11 +57,7 @@ return [
             'base_url' => 'https://api.mistral.ai/v1',
             'site_url' => 'https://mistral.ai/',
             'sort_order' => 4,
-            'models' => [
-                ['code' => 'mistral-small-latest', 'name' => 'Mistral Small', 'name_fa' => 'میسترال اسمال', 'context' => 131072, 'json' => 1, 'is_active' => 0, 'notes' => 'پلن فعلی Mistral نیاز به اشتراک دارد؛ پس از فعال‌سازی اشتراک، مدل را از پنل فعال کنید.', 'cats' => ['auto' => 4, 'fast' => 4, 'json' => 3]],
-                ['code' => 'mistral-large-latest', 'name' => 'Mistral Large', 'name_fa' => 'میسترال لارج', 'context' => 131072, 'json' => 1, 'is_active' => 0, 'notes' => 'پلن فعلی Mistral نیاز به اشتراک دارد.', 'cats' => ['smart' => 4, 'json' => 4]],
-                ['code' => 'open-mistral-nemo', 'name' => 'Mistral Nemo', 'name_fa' => 'میسترال نمو', 'context' => 131072, 'json' => 1, 'is_active' => 0, 'notes' => 'پلن فعلی Mistral نیاز به اشتراک دارد.', 'cats' => ['fast' => 5, 'persian' => 5]],
-            ],
+            'models' => [],
         ],
         [
             'slug' => 'cloudflare',
@@ -98,11 +94,7 @@ return [
             'base_url' => 'https://router.requesty.ai/v1',
             'site_url' => 'https://router.requesty.ai/',
             'sort_order' => 7,
-            'models' => [
-                ['code' => 'openai/gpt-4o-mini', 'name' => 'GPT-4o mini (Requesty)', 'name_fa' => 'جی‌پی‌تی ۴o مینی', 'context' => 128000, 'json' => 1, 'is_active' => 0, 'notes' => 'موجودی حساب Requesty کافی نیست؛ پس از شارژ، مدل را فعال کنید.', 'cats' => ['auto' => 7, 'json' => 5]],
-                ['code' => 'google/gemini-3.8-flash', 'name' => 'Gemini 3.8 Flash (Requesty)', 'name_fa' => 'جمینای ۳.۸ فلش روتری', 'context' => 1048576, 'json' => 1, 'is_active' => 0, 'notes' => 'موجودی حساب Requesty کافی نیست.', 'cats' => ['auto' => 8, 'persian' => 7]],
-                ['code' => 'anthropic/claude-sonnet-4.5', 'name' => 'Claude Sonnet 4.5 (Requesty)', 'name_fa' => 'کلود سانِت ۴.۵', 'context' => 200000, 'json' => 1, 'is_active' => 0, 'notes' => 'موجودی حساب Requesty کافی نیست.', 'cats' => ['smart' => 7]],
-            ],
+            'models' => [],
         ],
         [
             'slug' => 'kilo',
@@ -112,8 +104,9 @@ return [
             'site_url' => 'https://app.kilo.ai/',
             'sort_order' => 8,
             'models' => [
-                ['code' => 'openai/gpt-4.1-mini', 'name' => 'GPT-4.1 mini (Kilo)', 'name_fa' => 'جی‌پی‌تی ۴.۱ مینی', 'context' => 128000, 'json' => 1, 'cats' => ['auto' => 9, 'json' => 6]],
-                ['code' => 'anthropic/claude-sonnet-4.5', 'name' => 'Claude Sonnet 4.5 (Kilo)', 'name_fa' => 'کلود سانِت ۴.۵', 'context' => 200000, 'json' => 1, 'cats' => ['smart' => 8]],
+                ['code' => 'kilo-auto/free', 'name' => 'Kilo Auto Free', 'name_fa' => 'کیلو خودکار رایگان', 'context' => 262144, 'json' => 0, 'cats' => ['auto' => 9, 'fast' => 7, 'persian' => 10, 'smart' => 9]],
+                ['code' => 'openai/gpt-4.1-mini', 'name' => 'GPT-4.1 mini (Kilo)', 'name_fa' => 'جی‌پی‌تی ۴.۱ مینی', 'context' => 128000, 'json' => 1, 'is_active' => 0, 'notes' => 'حساب Kilo اعتبار ندارد؛ مدل رایگان Kilo Auto Free فعال است. پس از شارژ، این مدل را فعال کنید.', 'cats' => ['auto' => 10, 'json' => 6]],
+                ['code' => 'anthropic/claude-sonnet-4.5', 'name' => 'Claude Sonnet 4.5 (Kilo)', 'name_fa' => 'کلود سانِت ۴.۵', 'context' => 200000, 'json' => 1, 'is_active' => 0, 'notes' => 'حساب Kilo اعتبار ندارد.', 'cats' => ['smart' => 10]],
             ],
         ],
         [
@@ -123,21 +116,19 @@ return [
             'base_url' => 'https://api.meganova.ai/v1',
             'site_url' => 'https://console.meganova.ai/apiKeys',
             'sort_order' => 9,
-            'models' => [
-                ['code' => 'meta-llama/Llama-3.3-70B-Instruct', 'name' => 'Llama 3.3 70B (MegaNova)', 'name_fa' => 'لاما ۳.۳ ۷۰B مگانووا', 'context' => 131072, 'json' => 1, 'is_active' => 0, 'notes' => 'اعتبار حساب MegaNova کافی نیست؛ پس از شارژ، مدل را فعال کنید.', 'cats' => ['auto' => 9, 'persian' => 8]],
-                ['code' => 'Qwen/Qwen2.5-72B-Instruct', 'name' => 'Qwen2.5 72B (MegaNova)', 'name_fa' => 'کیوون ۲.۵ ۷۲B', 'context' => 131072, 'json' => 1, 'is_active' => 0, 'notes' => 'اعتبار حساب MegaNova کافی نیست.', 'cats' => ['auto' => 10, 'persian' => 9]],
-            ],
+            'models' => [],
         ],
         [
             'slug' => 'gonkabroker',
             'name_fa' => 'گونکا بروکر (GonkaBroker)',
             'driver' => 'openai',
-            'base_url' => 'https://api.gonkabroker.com/v1',
+            'base_url' => 'https://proxy.gonkabroker.com/v1',
             'site_url' => 'https://app.gonkabroker.com/api-keys',
             'sort_order' => 10,
             'models' => [
-                ['code' => 'llama-3.3-70b-instruct', 'name' => 'Llama 3.3 70B (Gonka)', 'name_fa' => 'لاما ۳.۳ ۷۰B گونکا', 'context' => 131072, 'json' => 1, 'cats' => ['auto' => 10]],
-                ['code' => 'gpt-4o-mini', 'name' => 'GPT-4o mini (Gonka)', 'name_fa' => 'جی‌پی‌تی ۴o مینی گونکا', 'context' => 128000, 'json' => 1, 'cats' => ['auto' => 11, 'json' => 7]],
+                ['code' => 'MiniMaxAI/MiniMax-M2.7', 'name' => 'MiniMax M2.7 (Gonka)', 'name_fa' => 'مینی‌مکس M2.7 گونکا', 'context' => 192000, 'json' => 0, 'cats' => ['auto' => 10, 'persian' => 9, 'smart' => 8]],
+                ['code' => 'zai-org/GLM-5.3-Flash', 'name' => 'GLM 5.3 Flash (Gonka)', 'name_fa' => 'GLM 5.3 فلش گونکا', 'context' => 131072, 'json' => 0, 'cats' => ['auto' => 11, 'fast' => 8, 'persian' => 11]],
+                ['code' => 'deepseek-ai/DeepSeek-V4-Flash-0731', 'name' => 'DeepSeek V4 Flash (Gonka)', 'name_fa' => 'دیپ‌سیک V4 فلش گونکا', 'context' => 131072, 'json' => 0, 'cats' => ['auto' => 12, 'smart' => 9]],
             ],
         ],
         [
@@ -172,6 +163,14 @@ return [
         'google/gemini-2.5-flash',
         'anthropic/claude-3.7-sonnet',
         'anthropic/claude-sonnet-4',
+        'mistral-small-latest',
+        'mistral-large-latest',
+        'open-mistral-nemo',
+        'openai/gpt-4o-mini',
+        'meta-llama/Llama-3.3-70B-Instruct',
+        'Qwen/Qwen2.5-72B-Instruct',
+        'llama-3.3-70b-instruct',
+        'gpt-4o-mini',
     ],
 
     'categories' => [

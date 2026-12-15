@@ -54,7 +54,7 @@
 - `resources/css/app.css` + `bin/copy-assets.mjs` (Tailwind v4 + FlyonUI + Vazirmatn)
 
 **معیار پذیرش**
-- `php bin/install.php` روی دیتابیس خالی، ۱۱ سرویس‌دهنده، ۲۹ مدل، ۵ دسته و مدیر می‌سازد.
+- `php bin/install.php` روی دیتابیس خالی، ۱۱ سرویس‌دهنده، ۲۳ مدل، ۵ دسته و مدیر می‌سازد.
 - اجرای دوباره آن idempotent است و داده تکراری نمی‌سازد.
 - هیچ درخواستی به CDN وجود ندارد.
 
