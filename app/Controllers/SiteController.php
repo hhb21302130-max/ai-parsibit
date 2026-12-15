@@ -39,10 +39,40 @@ final class SiteController extends Controller
 
         $plans = (array) Config::get('app.plans', []);
 
+        $marqueeModels = [];
+        $seenModels = [];
+        foreach ($allModels as $model) {
+            if ((int) ($model['is_active'] ?? 0) !== 1 || (int) ($model['provider_active'] ?? 1) !== 1) {
+                continue;
+            }
+
+            $code = (string) ($model['model_code'] ?? '');
+            $name = trim((string) ($model['display_name'] ?? ''));
+            if ($name === '') {
+                $name = $code;
+            }
+            $name = trim((string) preg_replace('/\s*\([^)]*\)\s*$/', '', $name));
+            if ($name === '') {
+                $name = $code;
+            }
+
+            $key = mb_strtolower($name);
+            if (isset($seenModels[$key])) {
+                continue;
+            }
+            $seenModels[$key] = true;
+            $marqueeModels[] = [
+                'name' => $name,
+                'code' => $code,
+                'provider' => (string) ($model['provider_name'] ?? ''),
+            ];
+        }
+
         return $this->siteView('site/home', [
             'pageTitle' => 'هوش مصنوعی پارسی بیت | چت و API رایگان هوش مصنوعی',
             'categories' => $showModels ? $categories : [],
             'providers' => $showModels ? $providerModels : [],
+            'marqueeModels' => $marqueeModels,
             'plans' => $plans,
             'todayLabel' => Jalali::today('l j F Y'),
             'modelsCount' => ModelRepository::countActive(),

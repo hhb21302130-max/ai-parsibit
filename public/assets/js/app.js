@@ -26,29 +26,138 @@
     const layer = hero ? hero.querySelector('[data-hero-glow-layer]') : null;
     if (!hero || !layer) return;
 
+    let targetX = 50;
+    let targetY = 50;
+    let currentX = 50;
+    let currentY = 50;
     let frame = 0;
-    let nextX = 72;
-    let nextY = 34;
 
-    const apply = () => {
-      frame = 0;
-      layer.style.setProperty('--hero-x', nextX.toFixed(2) + '%');
-      layer.style.setProperty('--hero-y', nextY.toFixed(2) + '%');
+    const paint = () => {
+      layer.style.setProperty('--hero-x', currentX.toFixed(2) + '%');
+      layer.style.setProperty('--hero-y', currentY.toFixed(2) + '%');
     };
 
-    hero.addEventListener('pointermove', (event) => {
+    const render = () => {
+      frame = 0;
+      const dx = targetX - currentX;
+      const dy = targetY - currentY;
+      currentX += dx * 0.18;
+      currentY += dy * 0.18;
+      paint();
+      if (Math.abs(dx) > 0.08 || Math.abs(dy) > 0.08) {
+        frame = window.requestAnimationFrame(render);
+      }
+    };
+
+    const follow = (event) => {
       const rect = hero.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
-      nextX = Math.max(0, Math.min(100, ((event.clientX - rect.left) / rect.width) * 100));
-      nextY = Math.max(0, Math.min(100, ((event.clientY - rect.top) / rect.height) * 100));
-      if (!frame) frame = window.requestAnimationFrame(apply);
-    });
+      targetX = Math.max(0, Math.min(100, ((event.clientX - rect.left) / rect.width) * 100));
+      targetY = Math.max(0, Math.min(100, ((event.clientY - rect.top) / rect.height) * 100));
 
+      if (!layer.classList.contains('is-active')) {
+        currentX = targetX;
+        currentY = targetY;
+        paint();
+        layer.classList.add('is-active');
+      }
+
+      if (!frame) frame = window.requestAnimationFrame(render);
+    };
+
+    hero.addEventListener('pointerenter', follow);
+    hero.addEventListener('pointermove', follow);
     hero.addEventListener('pointerleave', () => {
-      nextX = 72;
-      nextY = 34;
-      if (!frame) frame = window.requestAnimationFrame(apply);
+      layer.classList.remove('is-active');
     });
+  };
+
+  /* ---------- گفتگوی تایپ‌شونده هیرو ---------- */
+  const bindHeroChat = () => {
+    const root = document.querySelector('[data-hero-chat]');
+    const data = document.querySelector('[data-hero-chat-data]');
+    if (!root || !data) return;
+    const box = root.querySelector('[data-hero-chat-messages]');
+    if (!box) return;
+
+    let pairs = [];
+    try {
+      pairs = JSON.parse(data.textContent || '[]');
+    } catch (error) {
+      pairs = [];
+    }
+    if (!Array.isArray(pairs) || pairs.length === 0) return;
+
+    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const wait = (ms) => new Promise((resolve) => window.setTimeout(resolve, ms));
+    const scroll = () => {
+      root.scrollTop = root.scrollHeight;
+    };
+
+    const addBubble = (role, text) => {
+      const bubble = document.createElement('div');
+      bubble.className = 'pb-hero-bubble pb-hero-bubble--' + role;
+      bubble.textContent = text || '';
+      box.appendChild(bubble);
+      scroll();
+      return bubble;
+    };
+
+    const addTyping = () => {
+      const bubble = addBubble('assistant', '');
+      bubble.classList.add('pb-hero-typing');
+      for (let i = 0; i < 3; i += 1) {
+        bubble.appendChild(document.createElement('span'));
+      }
+      return bubble;
+    };
+
+    const typeInto = async (element, text, speed) => {
+      for (const char of Array.from(text)) {
+        element.textContent += char;
+        scroll();
+        await wait(speed + (/[،؛.!?؟]/.test(char) ? 35 : 0));
+      }
+    };
+
+    if (reduceMotion) {
+      box.textContent = '';
+      pairs.forEach((pair) => {
+        addBubble('user', pair.q);
+        addBubble('assistant', pair.a);
+      });
+      scroll();
+      return;
+    }
+
+    const run = async () => {
+      await wait(120);
+      while (true) {
+        box.textContent = '';
+        for (const pair of pairs) {
+          const question = addBubble('user', '');
+          await typeInto(question, pair.q, 18);
+          await wait(220);
+
+          const typing = addTyping();
+          await wait(650);
+          typing.remove();
+
+          const answer = addBubble('assistant', '');
+          await typeInto(answer, pair.a, 9);
+          await wait(1100);
+        }
+
+        await wait(1600);
+        box.style.transition = 'opacity 0.35s ease';
+        box.style.opacity = '0';
+        await wait(360);
+        box.textContent = '';
+        box.style.opacity = '1';
+      }
+    };
+
+    run();
   };
 
   /* ---------- سایدبار پنل ---------- */
@@ -897,6 +1006,7 @@
   const init = () => {
     bindMobileMenu();
     bindHeroGlow();
+    bindHeroChat();
     bindSidebar();
     bindClock();
     bindCopyButtons();

@@ -8,6 +8,7 @@
  * @var int $modelsCount
  * @var int $providersCount
  * @var int $categoriesCount
+ * @var array<int, array{name:string, code:string, provider:string}> $marqueeModels
  * @var int $freeDailyLimit
  * @var bool $allowDirect
  * @var int|string $maxTokens
@@ -24,6 +25,29 @@ $snippet = "curl " . url('/v1/chat/completions') . " \\\n"
 $freeDaily = $freeDailyLimit > 0 ? fa_digits((string) $freeDailyLimit) : 'نامحدود';
 $ctaUrl = is_admin() || \App\Support\Auth::check() ? '/panel' : '/register';
 $ctaLabel = \App\Support\Auth::check() ? 'ورود به پنل' : 'شروع رایگان';
+
+$heroChat = [
+    [
+        'q' => 'فرق پارسی‌بیت با بقیه چیه؟',
+        'a' => 'یک کلید برای چند مدل؛ مسیریابی خودکار، تلاش مجدد و بدون تنظیمات پیچیده.',
+    ],
+    [
+        'q' => 'می‌تونی برام کد پایتون بنویسی؟',
+        'a' => 'بله؛ تابع، تست و توضیح خط‌به‌خط. فقط بگو خروجی مورد انتظارت چیه.',
+    ],
+    [
+        'q' => 'برای تحلیل داده کدوم مدل بهتره؟',
+        'a' => 'مدل استدلال و کدنویسی؛ در چت یا API مدل parsibit-smart را انتخاب کن.',
+    ],
+    [
+        'q' => 'این متن رو برام خلاصه می‌کنی؟',
+        'a' => 'متن را بفرست؛ خلاصه، نکات کلیدی و پیشنهاد ادامه را یک‌جا می‌گیری.',
+    ],
+    [
+        'q' => 'چطور به API وصل بشم؟',
+        'a' => 'از API من کلید بساز، Base URL را بگذار و مدل را parsibit-auto انتخاب کن.',
+    ],
+];
 ?>
 <section class="relative overflow-hidden border-b border-gray-100 bg-[#eaf4ff]" data-hero-glow>
     <div class="absolute inset-0 pb-hero-glow"></div>
@@ -73,40 +97,34 @@ $ctaLabel = \App\Support\Auth::check() ? 'ورود به پنل' : 'شروع را
             </div>
 
             <div class="relative mx-auto w-full max-w-md">
-                <div class="absolute -inset-4 rounded-[2rem] bg-gradient-to-br from-brand-100/70 via-sky-100/50 to-transparent blur-2xl"></div>
-                <div class="relative overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-xl">
-                    <div class="flex items-center justify-between border-b border-gray-100 bg-gray-50/80 px-4 py-3">
-                        <div class="flex items-center gap-2">
-                            <span class="grid size-7 place-items-center rounded-lg bg-brand-500 text-[10px] text-white">PB</span>
+                <div class="absolute -inset-5 rounded-[2.25rem] bg-gradient-to-br from-white/80 via-brand-100/40 to-sky-100/20 blur-2xl"></div>
+                <div class="relative overflow-hidden rounded-[1.75rem] border border-white/90 bg-white/95 shadow-[0_30px_80px_-38px_rgba(0,79,140,0.55)] ring-1 ring-black/5 backdrop-blur">
+                    <div class="flex items-center justify-between border-b border-gray-100 bg-white/90 px-4 py-3.5">
+                        <div class="flex items-center gap-2.5">
+                            <span class="grid size-8 place-items-center rounded-xl bg-brand-500 text-[10px] font-semibold text-white shadow-sm">PB</span>
                             <div>
                                 <p class="text-xs font-semibold text-black">چت پارسی‌بیت</p>
-                                <p class="text-[9px] text-emerald-600">آنلاین · آماده پاسخ</p>
+                                <p class="mt-0.5 flex items-center gap-1.5 text-[9px] text-black/50">
+                                    <span class="size-1.5 rounded-full bg-emerald-500"></span>
+                                    آنلاین · آماده پاسخ
+                                </p>
                             </div>
                         </div>
-                        <span class="rounded-full bg-white px-2 py-1 text-[9px] text-black ring-1 ring-gray-200"><?= e($heroCategory) ?></span>
+                        <span class="rounded-full border border-gray-200 bg-gray-50 px-2 py-1 text-[9px] text-black" dir="ltr"><?= e($heroCategory) ?></span>
                     </div>
 
-                    <div class="space-y-3 bg-gradient-to-b from-white to-gray-50/60 px-4 py-5">
-                        <div class="flex justify-start">
-                            <div class="max-w-[85%] rounded-2xl rounded-tr-md bg-brand-500 px-3.5 py-2.5 text-[11px] leading-6 text-white">
-                                یک متن کوتاه درباره هوش مصنوعی بنویس و خلاصه‌اش کن.
+                    <div class="relative bg-gradient-to-b from-white via-white to-brand-50/50">
+                        <div class="pb-hero-chat-scroll h-[300px] overflow-y-auto px-4 py-5" data-hero-chat aria-hidden="true">
+                            <div class="pb-hero-chat-messages flex min-h-full flex-col gap-2.5" data-hero-chat-messages>
+                                <div class="pb-hero-bubble pb-hero-bubble--user">فرق پارسی‌بیت با بقیه چیه؟</div>
+                                <div class="pb-hero-bubble pb-hero-bubble--assistant">یک کلید برای چند مدل؛ مسیریابی خودکار، تلاش مجدد و بدون تنظیمات پیچیده.</div>
                             </div>
                         </div>
-                        <div class="flex justify-end">
-                            <div class="max-w-[88%] rounded-2xl rounded-tl-md border border-gray-200 bg-white px-3.5 py-2.5 text-[11px] leading-6 text-black shadow-sm">
-                                هوش مصنوعی شاخه‌ای از علوم رایانه است که به ماشین‌ها توان یادگیری و تصمیم‌گیری می‌دهد.
-                                <span class="mt-1 block text-[9px] text-brand-600">در حال نوشتن…</span>
-                            </div>
-                        </div>
-                        <div class="flex justify-end gap-1">
-                            <span class="size-1.5 animate-pulse rounded-full bg-brand-300"></span>
-                            <span class="size-1.5 animate-pulse rounded-full bg-brand-400"></span>
-                            <span class="size-1.5 animate-pulse rounded-full bg-brand-500"></span>
-                        </div>
+                        <div class="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-white to-transparent"></div>
                     </div>
 
                     <div class="border-t border-gray-100 bg-white p-3">
-                        <div class="flex items-center gap-2 rounded-xl border border-gray-200 px-3 py-2">
+                        <div class="flex items-center gap-2 rounded-xl border border-gray-200 bg-gray-50/50 px-3 py-2">
                             <span class="flex-1 text-[10px] text-black/40">پیامت را بنویس…</span>
                             <span class="grid size-8 place-items-center rounded-lg bg-brand-500 text-white">
                                 <?= View::capture('components/icon', ['name' => 'arrow-left', 'size' => 15]) ?>
@@ -124,6 +142,33 @@ $ctaLabel = \App\Support\Auth::check() ? 'ورود به پنل' : 'شروع را
                     <p dir="ltr" class="mt-0.5 text-left text-[10px] font-medium text-brand-700">OpenAI Compatible</p>
                 </div>
             </div>
+            <script type="application/json" data-hero-chat-data><?= json_encode($heroChat, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
+        </div>
+
+        <div class="relative mt-10 border-t border-white/70 pt-5" data-hero-marquee>
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <p class="flex items-center gap-2 text-[11px] font-medium text-black">
+                    <span class="size-1.5 rounded-full bg-brand-500"></span>
+                    همه مدل‌های فعال، روی یک کلید
+                </p>
+                <p class="text-[10px] text-black/50">به‌روزرسانی خودکار از سبد مدل‌ها</p>
+            </div>
+            <?php if ($marqueeModels !== []): ?>
+                <div class="pb-marquee">
+                    <div class="pb-marquee-track">
+                        <?php for ($set = 0; $set < 2; $set++): ?>
+                            <div class="pb-marquee-group"<?= $set === 1 ? ' aria-hidden="true"' : '' ?>>
+                                <?php foreach ($marqueeModels as $model): ?>
+                                    <span class="pb-marquee-chip" title="<?= e($model['provider']) ?>">
+                                        <span class="size-1.5 rounded-full bg-brand-400"></span>
+                                        <span class="font-medium" dir="ltr"><?= e($model['name']) ?></span>
+                                    </span>
+                                <?php endforeach; ?>
+                            </div>
+                        <?php endfor; ?>
+                    </div>
+                </div>
+            <?php endif; ?>
         </div>
     </div>
 </section>
