@@ -121,6 +121,31 @@ final class ProviderKeyRepository
         Db::update('provider_keys', ['last_used_at' => now_utc()], '`id` = ?', [$id]);
     }
 
+    /**
+     * فعال‌سازی دوباره کلیدهایی که به‌خاطر خطاهای موقت (یا تست‌های قبلی) غیرفعال شده‌اند.
+     * فقط از دکمه صریح «به‌روزرسانی کاتالوگ و رفع خطا» فراخوانی می‌شود.
+     */
+    public static function reviveDisabled(): int
+    {
+        $rows = Db::all(
+            "SELECT `id` FROM `provider_keys` WHERE `is_active` = 0 OR `health_status` = ?",
+            [self::STATUS_DISABLED]
+        );
+
+        foreach ($rows as $row) {
+            self::update((int) $row['id'], [
+                'is_active' => 1,
+                'health_status' => self::STATUS_HEALTHY,
+                'cooldown_until' => null,
+                'consecutive_failures' => 0,
+                'last_error_code' => null,
+                'last_error_message' => null,
+            ]);
+        }
+
+        return count($rows);
+    }
+
     public static function countAll(): int
     {
         return (int) Db::value('SELECT COUNT(*) FROM `provider_keys` WHERE `is_active` = 1');

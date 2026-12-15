@@ -25,10 +25,20 @@ $healthClass = [
                 <?= fa_digits((string) $counts['total']) ?> مدل ثبت شده · <?= fa_digits((string) $counts['healthy']) ?> سالم
             </p>
         </div>
-        <a href="<?= e(url('/panel/models/create')) ?>" class="pb-btn-primary text-xs">
-            <?= View::capture('components/icon', ['name' => 'plus', 'size' => 16]) ?>
-            افزودن مدل
-        </a>
+        <div class="flex flex-wrap items-center gap-2">
+            <form method="post" action="<?= e(url('/panel/models/refresh-catalog')) ?>"
+                  onsubmit="return confirm('کاتالوگ پیش‌فرض به‌روزرسانی شود؟ مدل‌های بازنشسته غیرفعال و خطاهای موقت پاک می‌شوند.');">
+                <?= csrf_field() ?>
+                <button type="submit" class="pb-btn-soft text-xs">
+                    <?= View::capture('components/icon', ['name' => 'refresh', 'size' => 16]) ?>
+                    به‌روزرسانی کاتالوگ و رفع خطا
+                </button>
+            </form>
+            <a href="<?= e(url('/panel/models/create')) ?>" class="pb-btn-primary text-xs">
+                <?= View::capture('components/icon', ['name' => 'plus', 'size' => 16]) ?>
+                افزودن مدل
+            </a>
+        </div>
     </div>
 
     <form method="get" action="<?= e(url('/panel/models')) ?>" class="pb-card grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-5">
@@ -119,16 +129,23 @@ $healthClass = [
                         </td>
                         <td class="text-[11px] text-black"><?= $model['context_window'] > 0 ? fa_digits((string) $model['context_window']) : '—' ?></td>
                         <td>
-                            <span class="rounded-full border px-2 py-0.5 text-[10px] <?= $healthClass[$model['health_status']] ?? $healthClass['healthy'] ?>">
-                                <?= e($healthLabel[$model['health_status']] ?? $model['health_status']) ?>
-                            </span>
-                            <?php if ((int) $model['is_active'] !== 1): ?><span class="text-[10px] text-black">(غیرفعال)</span><?php endif; ?>
+                            <?php if ((int) $model['is_active'] !== 1): ?>
+                                <span class="rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 text-[10px] text-rose-700">غیرفعال</span>
+                            <?php else: ?>
+                                <span class="rounded-full border px-2 py-0.5 text-[10px] <?= $healthClass[$model['health_status']] ?? $healthClass['healthy'] ?>">
+                                    <?= e($healthLabel[$model['health_status']] ?? $model['health_status']) ?>
+                                </span>
+                            <?php endif; ?>
                         </td>
                         <td>
                             <div class="flex flex-col items-end gap-1">
                                 <div class="flex items-center gap-2">
-                                    <button type="button" class="text-[11px] text-brand-600 hover:text-brand-700"
-                                            data-test-model="<?= (int) $model['id'] ?>">تست سریع</button>
+                                    <?php if ((int) $model['is_active'] === 1): ?>
+                                        <button type="button" class="text-[11px] text-brand-600 hover:text-brand-700"
+                                                data-test-model="<?= (int) $model['id'] ?>">تست سریع</button>
+                                    <?php else: ?>
+                                        <span class="text-[11px] text-black" title="برای تست، ابتدا مدل را از ویرایش فعال کنید.">تست غیرفعال</span>
+                                    <?php endif; ?>
                                     <a href="<?= e(url('/panel/models/' . $model['id'] . '/edit')) ?>" class="text-[11px] text-black hover:text-black">ویرایش</a>
                                     <form method="post" action="<?= e(url('/panel/models/' . $model['id'] . '/delete')) ?>"
                                           onsubmit="return confirm('این مدل حذف شود؟');">

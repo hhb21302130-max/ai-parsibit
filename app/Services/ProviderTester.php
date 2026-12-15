@@ -95,7 +95,7 @@ final class ProviderTester
                 if ($response->status === 404 || $response->status === 405) {
                     // برخی سرویس‌دهنده‌ها لیست مدل ندارند؛ به تست چت می‌رویم.
                 } else {
-                    HealthManager::apply($classification, ['id' => 0, 'provider_id' => $providerId], $keyRow);
+                    // تست دستی نباید کلید یا مدل را به‌خاطر خطای موقت غیرفعال کند.
                     $details[] = [
                         'key' => $keyRow['label'],
                         'ok' => false,
@@ -122,7 +122,7 @@ final class ProviderTester
                 'model' => $model['model_code'],
                 '_model_code' => $model['model_code'],
                 'messages' => [['role' => 'user', 'content' => 'سلام، این یک تست اتصال است. فقط بگو «سالم».']],
-                'max_tokens' => 16,
+                'max_tokens' => 256,
                 'stream' => false,
             ];
 
@@ -158,7 +158,7 @@ final class ProviderTester
             }
 
             $classification = ErrorClassifier::classify($response);
-            HealthManager::apply($classification, ['id' => (int) $model['id'], 'provider_id' => $providerId], $keyRow);
+            // در تست اتصال، وضعیت سلامت تغییر نمی‌کند؛ فقط نتیجه گزارش می‌شود.
             $details[] = [
                 'key' => $keyRow['label'],
                 'ok' => false,
@@ -192,7 +192,6 @@ final class ProviderTester
 
         $adapter = AdapterFactory::make((string) $model['driver_type']);
         $keyRow = $keys[0];
-        $provider = AdapterFactory::mergeProviderExtra($model, $keyRow);
 
         if ($adapter->isLocal()) {
             $result = $adapter->respond([
@@ -204,55 +203,67 @@ final class ProviderTester
             return ['ok' => true, 'message' => 'مدل دمو آماده است.', 'latency_ms' => 1, 'content' => $result->content, 'status' => 200];
         }
 
-        $apiKey = ProviderKeyRepository::plainKey($keyRow);
-        if ($apiKey === null || $apiKey === '') {
-            return ['ok' => false, 'message' => 'کلید API قابل رمزگشایی نیست.', 'latency_ms' => 0, 'content' => '', 'status' => 0];
-        }
-
         $startedAt = microtime(true);
-        try {
-            $prepared = $adapter->prepare($provider, $keyRow, $apiKey, [
-                'model' => $model['model_code'],
-                '_model_code' => $model['model_code'],
-                'messages' => [['role' => 'user', 'content' => 'سلام! فقط بنویس «سالم».']],
-                'max_tokens' => 24,
-                'stream' => false,
-            ]);
-        } catch (ProviderConfigurationException $exception) {
-            return ['ok' => false, 'message' => $exception->getMessage(), 'latency_ms' => 0, 'content' => '', 'status' => 0];
-        }
+        $lastMessage = 'کلید API قابل رمزگشایی نیست.';
+        $lastStatus = 0;
 
-        $response = $http->post($prepared->url, $prepared->headers, $prepared->bodyJson(), [
-            'connect_timeout' => (int) Settings::get('connect_timeout', '5'),
-            'timeout' => 30,
-        ]);
-        $latency = (int) round((microtime(true) - $startedAt) * 1000);
-
-        if ($response->isSuccess() && !isset($response->json()['error'])) {
-            $result = $adapter->parseResponse($response->json() ?? []);
-            if (!$result->isEmpty()) {
-                ModelRepository::markHealthy($modelId);
-                ProviderKeyRepository::markHealthy((int) $keyRow['id']);
-                HealthManager::resetProvider((int) $model['provider_id']);
-                return [
-                    'ok' => true,
-                    'message' => 'مدل سالم است و پاسخ می‌دهد.',
-                    'latency_ms' => $latency,
-                    'content' => $result->content,
-                    'status' => 200,
-                ];
+        // اگر چند کلید ثبت شده باشد، تست مدل همه را امتحان می‌کند تا یک کلید
+        // نامعتبر باعث گزارش اشتباه «مدل خراب» نشود.
+        foreach (array_slice($keys, 0, 3) as $keyRow) {
+            $apiKey = ProviderKeyRepository::plainKey($keyRow);
+            if ($apiKey === null || $apiKey === '') {
+                continue;
             }
+
+            $provider = AdapterFactory::mergeProviderExtra($model, $keyRow);
+            try {
+                $prepared = $adapter->prepare($provider, $keyRow, $apiKey, [
+                    'model' => $model['model_code'],
+                    '_model_code' => $model['model_code'],
+                    'messages' => [['role' => 'user', 'content' => 'سلام! فقط بنویس «سالم».']],
+                    'max_tokens' => 256,
+                    'stream' => false,
+                ]);
+            } catch (ProviderConfigurationException $exception) {
+                $lastMessage = $exception->getMessage();
+                $lastStatus = 0;
+                continue;
+            }
+
+            $response = $http->post($prepared->url, $prepared->headers, $prepared->bodyJson(), [
+                'connect_timeout' => (int) Settings::get('connect_timeout', '5'),
+                'timeout' => 30,
+            ]);
+
+            if ($response->isSuccess() && !isset($response->json()['error'])) {
+                $result = $adapter->parseResponse($response->json() ?? []);
+                if (!$result->isEmpty()) {
+                    ModelRepository::markHealthy($modelId);
+                    ProviderKeyRepository::markHealthy((int) $keyRow['id']);
+                    HealthManager::resetProvider((int) $model['provider_id']);
+                    return [
+                        'ok' => true,
+                        'message' => 'مدل سالم است و پاسخ می‌دهد.',
+                        'latency_ms' => (int) round((microtime(true) - $startedAt) * 1000),
+                        'content' => $result->content,
+                        'status' => 200,
+                    ];
+                }
+            }
+
+            $classification = ErrorClassifier::classify($response);
+            $lastMessage = $classification['message'];
+            $lastStatus = $response->status;
         }
 
-        $classification = ErrorClassifier::classify($response);
-        HealthManager::apply($classification, $model, $keyRow);
-
+        // تست سریع مدل نباید مدل یا کلید را غیرفعال/در استراحت ببرد؛
+        // این کار فقط هنگام ترافیک واقعی دروازه انجام می‌شود.
         return [
             'ok' => false,
-            'message' => $classification['message'],
-            'latency_ms' => $latency,
+            'message' => $lastMessage,
+            'latency_ms' => (int) round((microtime(true) - $startedAt) * 1000),
             'content' => '',
-            'status' => $response->status,
+            'status' => $lastStatus,
         ];
     }
 
@@ -260,12 +271,17 @@ final class ProviderTester
     private static function firstModel(int $providerId): ?array
     {
         $models = ModelRepository::allWithProvider();
+        $fallback = null;
         foreach ($models as $model) {
-            if ((int) $model['provider_id'] === $providerId) {
+            if ((int) $model['provider_id'] !== $providerId || (int) $model['is_active'] !== 1) {
+                continue;
+            }
+            if (($model['health_status'] ?? 'healthy') === 'healthy') {
                 return $model;
             }
+            $fallback ??= $model;
         }
-        return null;
+        return $fallback;
     }
 
     /**

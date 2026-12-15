@@ -8,8 +8,10 @@ use App\Http\Request;
 use App\Http\Response;
 use App\Repositories\CategoryRepository;
 use App\Repositories\ModelRepository;
+use App\Repositories\ProviderKeyRepository;
 use App\Repositories\ProviderRepository;
 use App\Services\ProviderTester;
+use App\Support\Installer;
 
 /** مدیریت مدل‌های واقعی + تست سریع */
 final class ModelController extends Controller
@@ -125,6 +127,23 @@ final class ModelController extends Controller
     public function test(Request $request, string $id): Response
     {
         return $this->json(ProviderTester::testModel((int) $id));
+    }
+
+    /** به‌روزرسانی کاتالوگ پیش‌فرض، بازنشسته‌کردن مدل‌های قدیمی و رفع خطاهای موقت */
+    public function refreshCatalog(Request $request): Response
+    {
+        $catalog = Installer::seedCatalog(false);
+        $retired = Installer::retireModels();
+        $restored = Installer::restoreCatalogHealth();
+        $revived = ProviderKeyRepository::reviveDisabled();
+
+        $message = 'کاتالوگ به‌روزرسانی شد: '
+            . fa_digits((string) $catalog['models']) . ' مدل جدید، '
+            . fa_digits((string) $retired) . ' مدل بازنشسته، '
+            . fa_digits((string) $restored) . ' مدل بازیابی‌شده و '
+            . fa_digits((string) $revived) . ' کلید دوباره فعال شد.';
+
+        return $this->success($message, '/panel/models');
     }
 
     public function reset(Request $request, string $id): Response

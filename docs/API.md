@@ -53,7 +53,7 @@ curl https://ai.parsibit.ir/v1/models \
 | `parsibit-json` | خروجی JSON معتبر برای برنامه‌نویسی |
 | `parsibit-smart` | استدلال، تحلیل، کدنویسی |
 
-> اگر مدیر سیستم «دسترسی مستقیم» را فعال کند، نام مدل واقعی (مثل `gemini-2.5-flash`) هم در لیست و در درخواست‌ها قابل استفاده است. این قابلیت به‌طور پیش‌فرض خاموش است تا مسیریابی خودکار حفظ شود.
+> اگر مدیر سیستم «دسترسی مستقیم» را فعال کند، نام مدل واقعی (مثل `gemini-3.8-flash`) هم در لیست و در درخواست‌ها قابل استفاده است. این قابلیت به‌طور پیش‌فرض خاموش است تا مسیریابی خودکار حفظ شود.
 
 ---
 
@@ -111,7 +111,7 @@ curl https://ai.parsibit.ir/v1/chat/completions \
   "provider": {
     "name": "گوگل استودیو (Google AI Studio)",
     "slug": "google-ai-studio",
-    "model": "gemini-2.5-flash",
+    "model": "gemini-3.8-flash",
     "attempts": 1,
     "latency_ms": 842
   }

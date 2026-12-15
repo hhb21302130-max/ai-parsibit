@@ -19,9 +19,9 @@ return [
             'site_url' => 'https://aistudio.google.com/',
             'sort_order' => 1,
             'models' => [
-                ['code' => 'gemini-2.5-flash', 'name' => 'Gemini 2.5 Flash', 'name_fa' => 'جمینای ۲.۵ فلش', 'context' => 1048576, 'json' => 1, 'cats' => ['auto' => 1, 'fast' => 1, 'persian' => 1, 'smart' => 3, 'json' => 1]],
-                ['code' => 'gemini-2.5-pro', 'name' => 'Gemini 2.5 Pro', 'name_fa' => 'جمینای ۲.۵ پرو', 'context' => 1048576, 'json' => 1, 'cats' => ['auto' => 2, 'persian' => 2, 'smart' => 1, 'json' => 2]],
-                ['code' => 'gemini-2.0-flash', 'name' => 'Gemini 2.0 Flash', 'name_fa' => 'جمینای ۲.۰ فلش', 'context' => 1048576, 'json' => 1, 'cats' => ['auto' => 2, 'fast' => 2, 'persian' => 3]],
+                ['code' => 'gemini-3.8-flash', 'name' => 'Gemini 3.8 Flash', 'name_fa' => 'جمینای ۳.۸ فلش', 'context' => 1048576, 'max_tokens' => 65536, 'json' => 1, 'cats' => ['auto' => 1, 'fast' => 2, 'persian' => 1, 'smart' => 2, 'json' => 1]],
+                ['code' => 'gemini-3.5-flash-lite', 'name' => 'Gemini 3.5 Flash-Lite', 'name_fa' => 'جمینای ۳.۵ فلش لایت', 'context' => 1048576, 'max_tokens' => 65536, 'json' => 1, 'cats' => ['auto' => 2, 'fast' => 1, 'persian' => 2, 'json' => 2]],
+                ['code' => 'gemini-3.6-flash', 'name' => 'Gemini 3.6 Flash', 'name_fa' => 'جمینای ۳.۶ فلش', 'context' => 1048576, 'max_tokens' => 65536, 'json' => 1, 'cats' => ['auto' => 3, 'persian' => 3, 'smart' => 3]],
             ],
         ],
         [
@@ -32,10 +32,9 @@ return [
             'site_url' => 'https://console.groq.com/',
             'sort_order' => 2,
             'models' => [
-                ['code' => 'llama-3.3-70b-versatile', 'name' => 'Llama 3.3 70B Versatile', 'name_fa' => 'لاما ۳.۳ ۷۰B', 'context' => 131072, 'json' => 1, 'cats' => ['auto' => 1, 'fast' => 3, 'persian' => 2, 'smart' => 2]],
-                ['code' => 'llama-3.1-8b-instant', 'name' => 'Llama 3.1 8B Instant', 'name_fa' => 'لاما ۳.۱ ۸B', 'context' => 131072, 'json' => 1, 'cats' => ['auto' => 3, 'fast' => 1, 'persian' => 4]],
-                ['code' => 'openai/gpt-oss-120b', 'name' => 'GPT OSS 120B', 'name_fa' => 'جی‌پی‌تی اواس‌اس ۱۲۰B', 'context' => 131072, 'json' => 1, 'cats' => ['auto' => 2, 'fast' => 2, 'smart' => 2]],
-                ['code' => 'qwen/qwen3-32b', 'name' => 'Qwen3 32B', 'name_fa' => 'کیوون ۳ ۳۲B', 'context' => 131072, 'json' => 1, 'cats' => ['persian' => 3, 'smart' => 3]],
+                ['code' => 'openai/gpt-oss-120b', 'name' => 'GPT OSS 120B', 'name_fa' => 'جی‌پی‌تی اواس‌اس ۱۲۰B', 'context' => 131072, 'max_tokens' => 32768, 'json' => 1, 'cats' => ['auto' => 1, 'fast' => 3, 'persian' => 2, 'smart' => 1]],
+                ['code' => 'openai/gpt-oss-20b', 'name' => 'GPT OSS 20B', 'name_fa' => 'جی‌پی‌تی اواس‌اس ۲۰B', 'context' => 131072, 'max_tokens' => 32768, 'json' => 1, 'cats' => ['auto' => 3, 'fast' => 1, 'persian' => 4]],
+                ['code' => 'qwen/qwen3.8-27b', 'name' => 'Qwen3.8 27B', 'name_fa' => 'کیوون ۳.۸ ۲۷B', 'context' => 262144, 'max_tokens' => 32768, 'json' => 1, 'cats' => ['auto' => 4, 'persian' => 3, 'smart' => 4]],
             ],
         ],
         [
@@ -46,9 +45,9 @@ return [
             'site_url' => 'https://cloud.sambanova.ai/apis',
             'sort_order' => 3,
             'models' => [
-                ['code' => 'Meta-Llama-3.3-70B-Instruct', 'name' => 'Llama 3.3 70B Instruct', 'name_fa' => 'لاما ۳.۳ ۷۰B اینستراگت', 'context' => 131072, 'json' => 1, 'cats' => ['auto' => 3, 'fast' => 3, 'persian' => 3]],
-                ['code' => 'DeepSeek-R1-Distill-Llama-70B', 'name' => 'DeepSeek R1 Distill 70B', 'name_fa' => 'دیپ‌سیک R1', 'context' => 131072, 'json' => 1, 'cats' => ['smart' => 2]],
-                ['code' => 'Qwen2.5-Coder-32B-Instruct', 'name' => 'Qwen2.5 Coder 32B', 'name_fa' => 'کیوون ۲.۵ کدر', 'context' => 32768, 'json' => 1, 'cats' => ['smart' => 3]],
+                ['code' => 'gpt-oss-120b', 'name' => 'GPT OSS 120B (SambaNova)', 'name_fa' => 'جی‌پی‌تی اواس‌اس ۱۲۰B', 'context' => 128000, 'max_tokens' => 32768, 'json' => 1, 'cats' => ['auto' => 5, 'persian' => 5, 'smart' => 5]],
+                ['code' => 'DeepSeek-V3.1', 'name' => 'DeepSeek V3.1', 'name_fa' => 'دیپ‌سیک V3.1', 'context' => 128000, 'max_tokens' => 32768, 'json' => 1, 'cats' => ['auto' => 6, 'smart' => 4]],
+                ['code' => 'MiniMax-M2.7', 'name' => 'MiniMax M2.7', 'name_fa' => 'مینی‌مکس M2.7', 'context' => 192000, 'max_tokens' => 32768, 'json' => 1, 'cats' => ['auto' => 7, 'persian' => 6, 'smart' => 6]],
             ],
         ],
         [
@@ -59,9 +58,9 @@ return [
             'site_url' => 'https://mistral.ai/',
             'sort_order' => 4,
             'models' => [
-                ['code' => 'mistral-small-latest', 'name' => 'Mistral Small', 'name_fa' => 'میسترال اسمال', 'context' => 131072, 'json' => 1, 'cats' => ['auto' => 4, 'fast' => 4, 'json' => 3]],
-                ['code' => 'mistral-large-latest', 'name' => 'Mistral Large', 'name_fa' => 'میسترال لارج', 'context' => 131072, 'json' => 1, 'cats' => ['smart' => 4, 'json' => 4]],
-                ['code' => 'open-mistral-nemo', 'name' => 'Mistral Nemo', 'name_fa' => 'میسترال نمو', 'context' => 131072, 'json' => 1, 'cats' => ['fast' => 5, 'persian' => 5]],
+                ['code' => 'mistral-small-latest', 'name' => 'Mistral Small', 'name_fa' => 'میسترال اسمال', 'context' => 131072, 'json' => 1, 'is_active' => 0, 'notes' => 'پلن فعلی Mistral نیاز به اشتراک دارد؛ پس از فعال‌سازی اشتراک، مدل را از پنل فعال کنید.', 'cats' => ['auto' => 4, 'fast' => 4, 'json' => 3]],
+                ['code' => 'mistral-large-latest', 'name' => 'Mistral Large', 'name_fa' => 'میسترال لارج', 'context' => 131072, 'json' => 1, 'is_active' => 0, 'notes' => 'پلن فعلی Mistral نیاز به اشتراک دارد.', 'cats' => ['smart' => 4, 'json' => 4]],
+                ['code' => 'open-mistral-nemo', 'name' => 'Mistral Nemo', 'name_fa' => 'میسترال نمو', 'context' => 131072, 'json' => 1, 'is_active' => 0, 'notes' => 'پلن فعلی Mistral نیاز به اشتراک دارد.', 'cats' => ['fast' => 5, 'persian' => 5]],
             ],
         ],
         [
@@ -73,8 +72,9 @@ return [
             'sort_order' => 5,
             'extra' => ['account_id' => ''],
             'models' => [
-                ['code' => '@cf/meta/llama-3.1-8b-instruct', 'name' => 'Llama 3.1 8B (Cloudflare)', 'name_fa' => 'لاما ۳.۱ ۸B کلادفلر', 'context' => 131072, 'json' => 0, 'cats' => ['fast' => 6, 'auto' => 6]],
-                ['code' => '@cf/meta/llama-3.3-70b-instruct-fp8-fast', 'name' => 'Llama 3.3 70B Fast (Cloudflare)', 'name_fa' => 'لاما ۳.۳ ۷۰B کلادفلر', 'context' => 131072, 'json' => 0, 'cats' => ['auto' => 5, 'persian' => 6]],
+                ['code' => '@cf/meta/llama-3.3-70b-instruct-fp8-fast', 'name' => 'Llama 3.3 70B Fast (Cloudflare)', 'name_fa' => 'لاما ۳.۳ ۷۰B کلادفلر', 'context' => 131072, 'json' => 0, 'cats' => ['auto' => 4, 'persian' => 4, 'fast' => 5]],
+                ['code' => '@cf/meta/llama-4-scout-17b-16e-instruct', 'name' => 'Llama 4 Scout (Cloudflare)', 'name_fa' => 'لاما ۴ اسکات کلادفلر', 'context' => 131072, 'json' => 0, 'cats' => ['auto' => 6, 'persian' => 7, 'fast' => 6]],
+                ['code' => '@cf/qwen/qwen3.8-27b', 'name' => 'Qwen3.8 27B (Cloudflare)', 'name_fa' => 'کیوون ۳.۸ ۲۷B کلادفلر', 'context' => 262144, 'json' => 0, 'cats' => ['auto' => 7, 'persian' => 8, 'smart' => 7]],
                 ['code' => '@cf/qwen/qwen2.5-coder-32b-instruct', 'name' => 'Qwen2.5 Coder (Cloudflare)', 'name_fa' => 'کیوون کدر کلادفلر', 'context' => 32768, 'json' => 0, 'cats' => ['smart' => 6]],
             ],
         ],
@@ -99,21 +99,21 @@ return [
             'site_url' => 'https://router.requesty.ai/',
             'sort_order' => 7,
             'models' => [
-                ['code' => 'openai/gpt-4o-mini', 'name' => 'GPT-4o mini (Requesty)', 'name_fa' => 'جی‌پی‌تی ۴o مینی', 'context' => 128000, 'json' => 1, 'cats' => ['auto' => 7, 'json' => 5]],
-                ['code' => 'google/gemini-2.5-flash', 'name' => 'Gemini 2.5 Flash (Requesty)', 'name_fa' => 'جمینای ۲.۵ فلش روتری', 'context' => 1048576, 'json' => 1, 'cats' => ['auto' => 8, 'persian' => 7]],
-                ['code' => 'anthropic/claude-3.7-sonnet', 'name' => 'Claude 3.7 Sonnet (Requesty)', 'name_fa' => 'کلود ۳.۷ سانِت', 'context' => 200000, 'json' => 1, 'cats' => ['smart' => 7]],
+                ['code' => 'openai/gpt-4o-mini', 'name' => 'GPT-4o mini (Requesty)', 'name_fa' => 'جی‌پی‌تی ۴o مینی', 'context' => 128000, 'json' => 1, 'is_active' => 0, 'notes' => 'موجودی حساب Requesty کافی نیست؛ پس از شارژ، مدل را فعال کنید.', 'cats' => ['auto' => 7, 'json' => 5]],
+                ['code' => 'google/gemini-3.8-flash', 'name' => 'Gemini 3.8 Flash (Requesty)', 'name_fa' => 'جمینای ۳.۸ فلش روتری', 'context' => 1048576, 'json' => 1, 'is_active' => 0, 'notes' => 'موجودی حساب Requesty کافی نیست.', 'cats' => ['auto' => 8, 'persian' => 7]],
+                ['code' => 'anthropic/claude-sonnet-4.5', 'name' => 'Claude Sonnet 4.5 (Requesty)', 'name_fa' => 'کلود سانِت ۴.۵', 'context' => 200000, 'json' => 1, 'is_active' => 0, 'notes' => 'موجودی حساب Requesty کافی نیست.', 'cats' => ['smart' => 7]],
             ],
         ],
         [
             'slug' => 'kilo',
             'name_fa' => 'کیلو (Kilo)',
             'driver' => 'openai',
-            'base_url' => 'https://api.kilocode.ai/v1',
+            'base_url' => 'https://ai-gateway.kilo.ai/api/v1',
             'site_url' => 'https://app.kilo.ai/',
             'sort_order' => 8,
             'models' => [
                 ['code' => 'openai/gpt-4.1-mini', 'name' => 'GPT-4.1 mini (Kilo)', 'name_fa' => 'جی‌پی‌تی ۴.۱ مینی', 'context' => 128000, 'json' => 1, 'cats' => ['auto' => 9, 'json' => 6]],
-                ['code' => 'anthropic/claude-sonnet-4', 'name' => 'Claude Sonnet 4 (Kilo)', 'name_fa' => 'کلود سانِت ۴', 'context' => 200000, 'json' => 1, 'cats' => ['smart' => 8]],
+                ['code' => 'anthropic/claude-sonnet-4.5', 'name' => 'Claude Sonnet 4.5 (Kilo)', 'name_fa' => 'کلود سانِت ۴.۵', 'context' => 200000, 'json' => 1, 'cats' => ['smart' => 8]],
             ],
         ],
         [
@@ -124,8 +124,8 @@ return [
             'site_url' => 'https://console.meganova.ai/apiKeys',
             'sort_order' => 9,
             'models' => [
-                ['code' => 'meta-llama/Llama-3.3-70B-Instruct', 'name' => 'Llama 3.3 70B (MegaNova)', 'name_fa' => 'لاما ۳.۳ ۷۰B مگانووا', 'context' => 131072, 'json' => 1, 'cats' => ['auto' => 9, 'persian' => 8]],
-                ['code' => 'Qwen/Qwen2.5-72B-Instruct', 'name' => 'Qwen2.5 72B (MegaNova)', 'name_fa' => 'کیوون ۲.۵ ۷۲B', 'context' => 131072, 'json' => 1, 'cats' => ['auto' => 10, 'persian' => 9]],
+                ['code' => 'meta-llama/Llama-3.3-70B-Instruct', 'name' => 'Llama 3.3 70B (MegaNova)', 'name_fa' => 'لاما ۳.۳ ۷۰B مگانووا', 'context' => 131072, 'json' => 1, 'is_active' => 0, 'notes' => 'اعتبار حساب MegaNova کافی نیست؛ پس از شارژ، مدل را فعال کنید.', 'cats' => ['auto' => 9, 'persian' => 8]],
+                ['code' => 'Qwen/Qwen2.5-72B-Instruct', 'name' => 'Qwen2.5 72B (MegaNova)', 'name_fa' => 'کیوون ۲.۵ ۷۲B', 'context' => 131072, 'json' => 1, 'is_active' => 0, 'notes' => 'اعتبار حساب MegaNova کافی نیست.', 'cats' => ['auto' => 10, 'persian' => 9]],
             ],
         ],
         [
@@ -152,6 +152,26 @@ return [
                 ['code' => 'parsibit-demo-chat', 'name' => 'Parsibit Demo Chat', 'name_fa' => 'چت دمو پارسی بیت', 'context' => 8192, 'json' => 1, 'cats' => ['auto' => 98, 'fast' => 98, 'persian' => 98, 'json' => 98, 'smart' => 98]],
             ],
         ],
+    ],
+
+    /**
+     * شناسه‌های قدیمی که سرویس‌دهنده‌ها بازنشسته کرده‌اند. هنگام به‌روزرسانی کاتالوگ
+     * از پنل، این مدل‌ها به‌صورت خودکار غیرفعال می‌شوند تا درخواست‌ها به مدل‌های سالم بروند.
+     */
+    'retired_models' => [
+        'gemini-2.5-flash',
+        'gemini-2.5-pro',
+        'gemini-2.0-flash',
+        'llama-3.3-70b-versatile',
+        'llama-3.1-8b-instant',
+        'qwen/qwen3-32b',
+        'Meta-Llama-3.3-70B-Instruct',
+        'DeepSeek-R1-Distill-Llama-70B',
+        'Qwen2.5-Coder-32B-Instruct',
+        '@cf/meta/llama-3.1-8b-instruct',
+        'google/gemini-2.5-flash',
+        'anthropic/claude-3.7-sonnet',
+        'anthropic/claude-sonnet-4',
     ],
 
     'categories' => [
