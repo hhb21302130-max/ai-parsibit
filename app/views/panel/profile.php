@@ -16,8 +16,8 @@ $currentWeight = (int) ($user['font_weight'] ?? 400);
         <form method="post" action="<?= e(url('/panel/profile')) ?>" class="pb-card space-y-4 p-5">
             <?= csrf_field() ?>
             <div>
-                <h1 class="text-sm font-semibold text-gray-900">اطلاعات حساب</h1>
-                <p class="mt-1 text-xs text-gray-500">شماره موبایل شما شناسه ورود است و از اینجا قابل تغییر نیست.</p>
+                <h1 class="text-sm font-semibold text-black">اطلاعات حساب</h1>
+                <p class="mt-1 text-xs text-black">شماره موبایل شما شناسه ورود است و از اینجا قابل تغییر نیست.</p>
             </div>
 
             <div class="grid gap-4 sm:grid-cols-2">
@@ -48,11 +48,11 @@ $currentWeight = (int) ($user['font_weight'] ?? 400);
                         <?php endforeach; ?>
                     </select>
                     <?php if (isset($errors['font_weight'])): ?><p class="mt-1 text-xs text-rose-600"><?= e($errors['font_weight']) ?></p><?php endif; ?>
-                    <p class="mt-1 text-[11px] text-gray-400">وزن فونت روی همه صفحات پنل و سایت اعمال می‌شود.</p>
+                    <p class="mt-1 text-[11px] text-black">وزن فونت روی همه صفحات پنل و سایت اعمال می‌شود.</p>
                 </div>
             </div>
 
-            <div class="rounded-xl border border-gray-100 bg-gray-50/60 p-3 text-sm leading-7 text-gray-700">
+            <div class="rounded-xl border border-gray-100 bg-gray-50/60 p-3 text-sm leading-7 text-black">
                 نمونه متن با وزن انتخابی: هوش مصنوعی پارسی بیت، دسترسی ساده به بهترین مدل‌های دنیا.
             </div>
 
@@ -64,8 +64,8 @@ $currentWeight = (int) ($user['font_weight'] ?? 400);
         <form method="post" action="<?= e(url('/panel/profile/password')) ?>" class="pb-card space-y-4 p-5">
             <?= csrf_field() ?>
             <div>
-                <h2 class="text-sm font-semibold text-gray-900">تغییر رمز عبور</h2>
-                <p class="mt-1 text-xs text-gray-500">حداقل ۸ کاراکتر. بعد از تغییر، نشست‌های دیگر بسته نمی‌شوند.</p>
+                <h2 class="text-sm font-semibold text-black">تغییر رمز عبور</h2>
+                <p class="mt-1 text-xs text-black">حداقل ۸ کاراکتر. بعد از تغییر، نشست‌های دیگر بسته نمی‌شوند.</p>
             </div>
 
             <div class="grid gap-4 sm:grid-cols-3">
@@ -93,14 +93,14 @@ $currentWeight = (int) ($user['font_weight'] ?? 400);
 
     <aside class="space-y-4">
         <div class="pb-card p-5">
-            <h2 class="text-xs font-semibold text-gray-900">خلاصه حساب</h2>
-            <dl class="mt-3 space-y-2 text-xs text-gray-600">
-                <div class="flex items-center justify-between"><dt>سمت</dt><dd class="font-medium text-gray-900"><?= $user['role'] === 'admin' ? 'مدیر سیستم' : 'کاربر' ?></dd></div>
-                <div class="flex items-center justify-between"><dt>طرح</dt><dd class="font-medium text-gray-900"><?= $user['plan'] === 'monthly' ? 'ماهانه' : 'رایگان' ?></dd></div>
-                <div class="flex items-center justify-between"><dt>کلیدهای API فعال</dt><dd class="font-medium text-gray-900"><?= fa_digits((string) $tokensCount) ?></dd></div>
-                <div class="flex items-center justify-between"><dt>مصرف امروز (چت)</dt><dd class="font-medium text-gray-900"><?= fa_digits((string) $usage['chat']) ?></dd></div>
-                <div class="flex items-center justify-between"><dt>مصرف امروز (API)</dt><dd class="font-medium text-gray-900"><?= fa_digits((string) $usage['api']) ?></dd></div>
-                <div class="flex items-center justify-between"><dt>تاریخ عضویت</dt><dd class="font-medium text-gray-900"><?= e(jdate((string) $user['created_at'])) ?></dd></div>
+            <h2 class="text-xs font-semibold text-black">خلاصه حساب</h2>
+            <dl class="mt-3 space-y-2 text-xs text-black">
+                <div class="flex items-center justify-between"><dt>سمت</dt><dd class="font-medium text-black"><?= $user['role'] === 'admin' ? 'مدیر سیستم' : 'کاربر' ?></dd></div>
+                <div class="flex items-center justify-between"><dt>طرح</dt><dd class="font-medium text-black"><?= $user['plan'] === 'monthly' ? 'ماهانه' : 'رایگان' ?></dd></div>
+                <div class="flex items-center justify-between"><dt>کلیدهای API فعال</dt><dd class="font-medium text-black"><?= fa_digits((string) $tokensCount) ?></dd></div>
+                <div class="flex items-center justify-between"><dt>مصرف امروز (چت)</dt><dd class="font-medium text-black"><?= fa_digits((string) $usage['chat']) ?></dd></div>
+                <div class="flex items-center justify-between"><dt>مصرف امروز (API)</dt><dd class="font-medium text-black"><?= fa_digits((string) $usage['api']) ?></dd></div>
+                <div class="flex items-center justify-between"><dt>تاریخ عضویت</dt><dd class="font-medium text-black"><?= e(jdate((string) $user['created_at'])) ?></dd></div>
             </dl>
         </div>
         <div class="rounded-2xl border border-brand-100 bg-brand-50 p-4 text-xs leading-6 text-brand-800">

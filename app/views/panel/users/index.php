@@ -9,8 +9,8 @@ use App\Support\View;
 <div class="space-y-5">
     <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-            <h1 class="text-lg font-semibold text-gray-900">کاربران</h1>
-            <p class="mt-1 text-xs text-gray-500"><?= fa_digits((string) $users['total']) ?> کاربر ثبت شده</p>
+            <h1 class="text-lg font-semibold text-black">کاربران</h1>
+            <p class="mt-1 text-xs text-black"><?= fa_digits((string) $users['total']) ?> کاربر ثبت شده</p>
         </div>
         <a href="<?= e(url('/panel/users/create')) ?>" class="pb-btn-primary text-xs">
             <?= View::capture('components/icon', ['name' => 'plus', 'size' => 16]) ?>
@@ -62,24 +62,24 @@ use App\Support\View;
                 </thead>
                 <tbody>
                 <?php if ($users['items'] === []): ?>
-                    <tr><td colspan="8" class="py-8 text-center text-xs text-gray-500">کاربری یافت نشد.</td></tr>
+                    <tr><td colspan="8" class="py-8 text-center text-xs text-black">کاربری یافت نشد.</td></tr>
                 <?php endif; ?>
                 <?php foreach ($users['items'] as $user): ?>
                     <tr>
-                        <td class="text-xs font-medium text-gray-900"><?= e(trim($user['first_name'] . ' ' . $user['last_name'])) ?></td>
-                        <td dir="ltr" class="text-left text-[11px] text-gray-600"><?= e($user['mobile']) ?></td>
+                        <td class="text-xs font-medium text-black"><?= e(trim($user['first_name'] . ' ' . $user['last_name'])) ?></td>
+                        <td dir="ltr" class="text-left text-[11px] text-black"><?= e($user['mobile']) ?></td>
                         <td class="text-[11px]"><?= $user['role'] === 'admin' ? 'مدیر سیستم' : 'کاربر' ?></td>
                         <td class="text-[11px]"><?= $user['plan'] === 'monthly' ? 'ماهانه' : 'رایگان' ?></td>
-                        <td class="text-[11px] text-gray-600"><?= fa_digits((string) $user['chat_daily_limit']) ?> / <?= fa_digits((string) $user['api_daily_limit']) ?></td>
-                        <td class="whitespace-nowrap text-[11px] text-gray-500"><?= $user['last_login_at'] ? e(jdatetime((string) $user['last_login_at'])) : '—' ?></td>
+                        <td class="text-[11px] text-black"><?= fa_digits((string) $user['chat_daily_limit']) ?> / <?= fa_digits((string) $user['api_daily_limit']) ?></td>
+                        <td class="whitespace-nowrap text-[11px] text-black"><?= $user['last_login_at'] ? e(jdatetime((string) $user['last_login_at'])) : '—' ?></td>
                         <td>
-                            <span class="rounded-full border px-2 py-0.5 text-[10px] <?= (int) $user['is_active'] === 1 ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-gray-200 bg-gray-50 text-gray-500' ?>">
+                            <span class="rounded-full border px-2 py-0.5 text-[10px] <?= (int) $user['is_active'] === 1 ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-gray-200 bg-gray-50 text-black' ?>">
                                 <?= (int) $user['is_active'] === 1 ? 'فعال' : 'غیرفعال' ?>
                             </span>
                         </td>
                         <td>
                             <div class="flex items-center justify-end gap-2">
-                                <a href="<?= e(url('/panel/users/' . $user['id'] . '/edit')) ?>" class="text-[11px] text-gray-600 hover:text-gray-900">ویرایش</a>
+                                <a href="<?= e(url('/panel/users/' . $user['id'] . '/edit')) ?>" class="text-[11px] text-black hover:text-black">ویرایش</a>
                                 <?php if ((int) $user['is_active'] === 1): ?>
                                     <form method="post" action="<?= e(url('/panel/users/' . $user['id'] . '/delete')) ?>"
                                           onsubmit="return confirm('این کاربر غیرفعال شود؟');">

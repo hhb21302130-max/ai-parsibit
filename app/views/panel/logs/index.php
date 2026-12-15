@@ -10,8 +10,8 @@ use App\Support\View;
 <div class="space-y-5">
     <div class="flex flex-wrap items-end justify-between gap-3">
         <div>
-            <h1 class="text-lg font-semibold text-gray-900">لاگ درخواست‌ها</h1>
-            <p class="mt-1 text-xs text-gray-500">
+            <h1 class="text-lg font-semibold text-black">لاگ درخواست‌ها</h1>
+            <p class="mt-1 text-xs text-black">
                 <?= fa_digits((string) $logs['total']) ?> درخواست ثبت شده — پرامپت، پاسخ، مدل، کاربر و زمان شمسی
             </p>
         </div>
@@ -73,20 +73,20 @@ use App\Support\View;
                 </thead>
                 <tbody>
                 <?php if ($logs['items'] === []): ?>
-                    <tr><td colspan="9" class="py-8 text-center text-xs text-gray-500">لاگی با این فیلترها یافت نشد.</td></tr>
+                    <tr><td colspan="9" class="py-8 text-center text-xs text-black">لاگی با این فیلترها یافت نشد.</td></tr>
                 <?php endif; ?>
                 <?php foreach ($logs['items'] as $log): ?>
                     <tr>
-                        <td class="whitespace-nowrap text-[11px] text-gray-500"><?= e(jdatetime((string) $log['created_at'])) ?></td>
-                        <td class="text-[11px] text-gray-600">
+                        <td class="whitespace-nowrap text-[11px] text-black"><?= e(jdatetime((string) $log['created_at'])) ?></td>
+                        <td class="text-[11px] text-black">
                             <?= e(trim((string) ($log['first_name'] ?? '') . ' ' . (string) ($log['last_name'] ?? ''))) ?: '—' ?>
-                            <span dir="ltr" class="block text-[10px] text-gray-400"><?= e((string) ($log['mobile'] ?? '')) ?></span>
+                            <span dir="ltr" class="block text-[10px] text-black"><?= e((string) ($log['mobile'] ?? '')) ?></span>
                         </td>
                         <td class="text-[11px]"><?= $log['source'] === 'chat' ? 'چت' : 'API' ?></td>
-                        <td><code dir="ltr" class="text-[10px] text-gray-600"><?= e((string) $log['model_code']) ?></code></td>
-                        <td class="max-w-64 truncate text-[11px] text-gray-500"><?= e((string) $log['prompt_excerpt']) ?></td>
-                        <td class="text-[11px] text-gray-500"><?= fa_digits((string) ((int) $log['prompt_tokens'] + (int) $log['completion_tokens'])) ?></td>
-                        <td class="text-[11px] text-gray-500"><?= fa_digits((string) $log['duration_ms']) ?> ms</td>
+                        <td><code dir="ltr" class="text-[10px] text-black"><?= e((string) $log['model_code']) ?></code></td>
+                        <td class="max-w-64 truncate text-[11px] text-black"><?= e((string) $log['prompt_excerpt']) ?></td>
+                        <td class="text-[11px] text-black"><?= fa_digits((string) ((int) $log['prompt_tokens'] + (int) $log['completion_tokens'])) ?></td>
+                        <td class="text-[11px] text-black"><?= fa_digits((string) $log['duration_ms']) ?> ms</td>
                         <td>
                             <span class="rounded-full border px-2 py-0.5 text-[10px] <?= $log['status'] === 'success' ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-rose-200 bg-rose-50 text-rose-700' ?>">
                                 <?= $log['status'] === 'success' ? 'موفق' : 'خطا' ?>

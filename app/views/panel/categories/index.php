@@ -8,8 +8,8 @@ use App\Support\View;
 <div class="space-y-5">
     <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-            <h1 class="text-lg font-semibold text-gray-900">دسته‌بندی مدل‌ها</h1>
-            <p class="mt-1 text-xs text-gray-500">
+            <h1 class="text-lg font-semibold text-black">دسته‌بندی مدل‌ها</h1>
+            <p class="mt-1 text-xs text-black">
                 کلاینت‌ها فقط نام این دسته‌ها را ارسال می‌کنند و موتور مسیریابی بهترین مدل سالم را انتخاب می‌کند.
             </p>
         </div>
@@ -34,25 +34,25 @@ use App\Support\View;
                 </thead>
                 <tbody>
                 <?php if ($categories === []): ?>
-                    <tr><td colspan="6" class="py-8 text-center text-xs text-gray-500">دسته‌ای ثبت نشده است.</td></tr>
+                    <tr><td colspan="6" class="py-8 text-center text-xs text-black">دسته‌ای ثبت نشده است.</td></tr>
                 <?php endif; ?>
                 <?php foreach ($categories as $category): ?>
                     <tr>
                         <td>
-                            <p class="text-xs font-medium text-gray-900"><?= e($category['name_fa']) ?></p>
-                            <p class="mt-0.5 max-w-md text-[11px] text-gray-500"><?= e($category['description']) ?></p>
+                            <p class="text-xs font-medium text-black"><?= e($category['name_fa']) ?></p>
+                            <p class="mt-0.5 max-w-md text-[11px] text-black"><?= e($category['description']) ?></p>
                         </td>
                         <td><code dir="ltr" class="text-[11px] text-brand-700"><?= e($category['slug']) ?></code></td>
                         <td class="text-xs"><?= fa_digits((string) $category['models_count']) ?></td>
-                        <td class="text-xs text-gray-500"><?= fa_digits((string) $category['sort_order']) ?></td>
+                        <td class="text-xs text-black"><?= fa_digits((string) $category['sort_order']) ?></td>
                         <td>
-                            <span class="rounded-full border px-2 py-0.5 text-[10px] <?= (int) $category['is_active'] === 1 ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-gray-200 bg-gray-50 text-gray-500' ?>">
+                            <span class="rounded-full border px-2 py-0.5 text-[10px] <?= (int) $category['is_active'] === 1 ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-gray-200 bg-gray-50 text-black' ?>">
                                 <?= (int) $category['is_active'] === 1 ? 'فعال' : 'غیرفعال' ?>
                             </span>
                         </td>
                         <td>
                             <div class="flex items-center justify-end gap-2">
-                                <a href="<?= e(url('/panel/categories/' . $category['id'] . '/edit')) ?>" class="text-[11px] text-gray-600 hover:text-gray-900">ویرایش</a>
+                                <a href="<?= e(url('/panel/categories/' . $category['id'] . '/edit')) ?>" class="text-[11px] text-black hover:text-black">ویرایش</a>
                                 <form method="post" action="<?= e(url('/panel/categories/' . $category['id'] . '/delete')) ?>"
                                       onsubmit="return confirm('این دسته حذف شود؟');">
                                     <?= csrf_field() ?>

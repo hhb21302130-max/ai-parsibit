@@ -8,8 +8,8 @@ $next = $next ?? '';
     <div class="pb-container">
         <div class="mx-auto w-full max-w-md">
             <div class="mb-6 text-center">
-                <h1 class="text-2xl font-bold text-gray-900">ورود به پنل کاربری</h1>
-                <p class="mt-2 text-sm text-gray-500">با شماره موبایل و رمز عبور وارد شوید.</p>
+                <h1 class="text-2xl font-bold text-black">ورود به پنل کاربری</h1>
+                <p class="mt-2 text-sm text-black">با شماره موبایل و رمز عبور وارد شوید.</p>
             </div>
 
             <form method="post" action="<?= e(url('/login') . ($next !== '' ? '?next=' . urlencode($next) : '')) ?>"
@@ -35,7 +35,7 @@ $next = $next ?? '';
                     <?php endif; ?>
                 </div>
 
-                <label class="flex cursor-pointer items-center gap-2 text-sm text-gray-600">
+                <label class="flex cursor-pointer items-center gap-2 text-sm text-black">
                     <input type="checkbox" name="remember" value="1" checked
                            class="size-4 rounded border-gray-300 text-brand-500 focus:ring-brand-500">
                     مرا به خاطر بسپار (۳۰ روز)
@@ -43,13 +43,13 @@ $next = $next ?? '';
 
                 <button type="submit" class="pb-btn-primary w-full">ورود</button>
 
-                <p class="text-center text-xs text-gray-500">
+                <p class="text-center text-xs text-black">
                     حساب ندارید؟
                     <a class="pb-link" href="<?= e(url('/register')) ?>">ثبت‌نام کنید</a>
                 </p>
             </form>
 
-            <p class="mt-6 text-center text-[11px] leading-6 text-gray-400">
+            <p class="mt-6 text-center text-[11px] leading-6 text-black">
                 ورود شما به معنی پذیرش قوانین استفاده منصفانه است.
             </p>
         </div>

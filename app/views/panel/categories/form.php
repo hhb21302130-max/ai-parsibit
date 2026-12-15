@@ -24,8 +24,8 @@ $isActive = isset($old['is_active']) ? (bool) $old['is_active'] : (!$isEdit || (
 <div class="space-y-5">
     <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-            <h1 class="text-lg font-semibold text-gray-900"><?= $isEdit ? 'ویرایش دسته' : 'افزودن دسته' ?></h1>
-            <p class="mt-1 text-xs text-gray-500">شناسه دسته همان مقدار فیلد model در درخواست‌های API است.</p>
+            <h1 class="text-lg font-semibold text-black"><?= $isEdit ? 'ویرایش دسته' : 'افزودن دسته' ?></h1>
+            <p class="mt-1 text-xs text-black">شناسه دسته همان مقدار فیلد model در درخواست‌های API است.</p>
         </div>
         <a href="<?= e(url('/panel/categories')) ?>" class="pb-btn-ghost text-xs">بازگشت</a>
     </div>
@@ -53,7 +53,7 @@ $isActive = isset($old['is_active']) ? (bool) $old['is_active'] : (!$isEdit || (
                     <label class="pb-label" for="sort_order">ترتیب نمایش</label>
                     <input id="sort_order" name="sort_order" type="number" min="0" class="pb-input" value="<?= e($value('sort_order', '100')) ?>">
                 </div>
-                <label class="mt-6 inline-flex cursor-pointer items-center gap-2 text-sm text-gray-700">
+                <label class="mt-6 inline-flex cursor-pointer items-center gap-2 text-sm text-black">
                     <input type="checkbox" name="is_active" value="1" <?= $isActive ? 'checked' : '' ?>
                            class="size-4 rounded border-gray-300 text-brand-500 focus:ring-brand-500">
                     دسته فعال باشد
@@ -66,22 +66,22 @@ $isActive = isset($old['is_active']) ? (bool) $old['is_active'] : (!$isEdit || (
         </section>
 
         <section class="pb-card p-5">
-            <h2 class="text-sm font-semibold text-gray-900">مدل‌های این دسته</h2>
-            <p class="mt-1 text-xs leading-6 text-gray-500">
+            <h2 class="text-sm font-semibold text-black">مدل‌های این دسته</h2>
+            <p class="mt-1 text-xs leading-6 text-black">
                 عدد اولویت را وارد کنید (عدد کمتر = اولویت بالاتر). خالی یا صفر یعنی مدل در این دسته نیست.
             </p>
 
             <div class="mt-4 max-h-[32rem] space-y-2 overflow-y-auto pl-1">
                 <?php if ($models === []): ?>
-                    <p class="py-8 text-center text-xs text-gray-500">ابتدا از بخش «لیست مدل‌ها» مدل اضافه کنید.</p>
+                    <p class="py-8 text-center text-xs text-black">ابتدا از بخش «لیست مدل‌ها» مدل اضافه کنید.</p>
                 <?php endif; ?>
                 <?php foreach ($models as $model): ?>
                     <div class="flex items-center justify-between gap-3 rounded-xl border border-gray-100 px-3 py-2">
                         <div class="min-w-0">
-                            <p class="truncate text-xs font-medium text-gray-800">
+                            <p class="truncate text-xs font-medium text-black">
                                 <?= e($model['display_name_fa'] !== '' ? $model['display_name_fa'] : $model['display_name']) ?>
                             </p>
-                            <p class="mt-0.5 truncate text-[10px] text-gray-400">
+                            <p class="mt-0.5 truncate text-[10px] text-black">
                                 <?= e($model['provider_name']) ?> · <span dir="ltr"><?= e($model['model_code']) ?></span>
                             </p>
                         </div>

@@ -256,6 +256,11 @@ test('صفحه اصلی و سلامت سرویس', function (): void {
     contains('پارسی‌بیت', $response->body);
     contains('API رایگان هوش مصنوعی', $response->body);
     contains('چرا API هوش مصنوعی', $response->body);
+    contains('یک api و اتصال به همه مدل های هوش مصنوعی جهان', $response->body, 'تیتر هیرو باید به‌روزرسانی شود');
+    check(!str_contains($response->body, 'یک کلید، همه مدل‌های'), 'تیتر قدیمی هیرو نباید باقی بماند');
+    check(!str_contains($response->body, 'مدل فعال'), 'آمار مدل فعال باید از هیرو حذف شود');
+    check(!str_contains($response->body, 'تمام تاریخ‌ها شمسی و ساعت‌ها به وقت تهران است'), 'جمله تاریخ فوتر باید حذف شود');
+    check(preg_match('/text-gray-[3-9]00/', $response->body) !== 1, 'متن خاکستری نباید در صفحه اصلی باقی بماند');
     contains('© ' . fa_digits((string) Jalali::currentYear()), $response->body, 'سال فوتر باید شمسی باشد');
     same(1405, Jalali::currentYear(), 'سال جاری باید ۱۴۰۵ باشد');
 
