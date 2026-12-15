@@ -204,6 +204,84 @@
     });
   };
 
+  /* ---------- درج گروهی کلیدها ---------- */
+  const bindKeyImport = () => {
+    const form = document.querySelector('[data-key-import]');
+    if (!form) return;
+
+    const statusNode = form.querySelector('[data-import-status]');
+    const submitButton = form.querySelector('[data-import-submit]');
+    const slugCodes = {
+      g: 'google-ai-studio',
+      q: 'groq',
+      cf: 'cloudflare',
+      m: 'mistral',
+      k: 'kilo',
+      r: 'requesty',
+      co: 'cohere',
+      mn: 'meganova',
+      gb: 'gonkabroker',
+      sn: 'sambanova',
+    };
+
+    const decodePayload = (encoded) => {
+      let base64 = encoded.replace(/-/g, '+').replace(/_/g, '/');
+      while (base64.length % 4 !== 0) base64 += '=';
+      const binary = atob(base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      return JSON.parse(new TextDecoder().decode(bytes));
+    };
+
+    const hash = window.location.hash.replace(/^#/, '');
+    if (hash) {
+      const params = new URLSearchParams(hash);
+      const encoded = params.get('keys');
+      if (encoded) {
+        try {
+          const payload = decodePayload(encoded);
+          let filled = 0;
+          Object.keys(payload).forEach((code) => {
+            const slug = slugCodes[code] || code;
+            const input = form.querySelector('[data-key-input="' + slug + '"]');
+            if (!input) return;
+            const value = payload[code];
+            if (typeof value === 'string') {
+              input.value = value;
+              filled++;
+            } else if (value && typeof value.key === 'string') {
+              input.value = value.key;
+              filled++;
+              const accountInput = form.querySelector('[data-account-input="' + slug + '"]');
+              if (accountInput && value.account_id) accountInput.value = value.account_id;
+            }
+          });
+          if (statusNode) {
+            statusNode.textContent = filled > 0
+              ? filled + ' کلید از لینک پر شد؛ دکمه «درج همه کلیدها» را بزنید.'
+              : 'کلیدی برای پر کردن پیدا نشد.';
+          }
+          if (filled > 0) {
+            const first = form.querySelector('[data-key-input]');
+            if (first) first.focus({ preventScroll: true });
+          }
+          if (window.history && window.history.replaceState) {
+            window.history.replaceState(null, '', window.location.pathname + window.location.search);
+          }
+        } catch (error) {
+          if (statusNode) statusNode.textContent = 'لینک کلیدها معتبر نیست.';
+        }
+      }
+    }
+
+    form.addEventListener('submit', () => {
+      if (submitButton) {
+        submitButton.disabled = true;
+        submitButton.textContent = 'در حال درج…';
+      }
+    });
+  };
+
   /* ---------- چت استریم ---------- */
   const bindChat = () => {
     const form = document.getElementById('chat-form');
@@ -418,6 +496,7 @@
     bindClock();
     bindCopyButtons();
     bindTests();
+    bindKeyImport();
     bindChat();
 
     document.querySelectorAll('[data-flash]').forEach((flash) => {

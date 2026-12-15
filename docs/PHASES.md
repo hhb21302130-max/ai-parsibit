@@ -160,7 +160,7 @@
 **هدف:** اطمینان از رفتار درست پیش از مواجهه با کاربر واقعی.
 
 **خروجی‌ها**
-- `tests/run.php` با ۳۳ تست یکپارچه (Jalali، رمزنگاری، ثبت‌نام/ورود، دسترسی‌ها، API، Failover، استریم، تنظیمات، CSRF)
+- `tests/run.php` با ۳۴ تست یکپارچه (Jalali، رمزنگاری، ثبت‌نام/ورود، دسترسی‌ها، API، Failover، استریم، تنظیمات، CSRF)
 - `FakeHttpClient` و `GatewayService::useHttpClient()` برای تست بدون شبکه
 - `GatewayService::useOutputSink()` برای تست استریم
 - هدرهای امنیتی، محدودیت ورود، اعتبارسنجی، escape سراسری
@@ -185,7 +185,7 @@
 **کارها**
 1. آپلود کد و تنظیم Document Root روی `public/`
 2. ساخت دیتابیس و کاربر MySQL، اجرای `php bin/install.php --admin=...`
-3. قرار دادن کلیدها در `config/provider-keys.local.php` و اجرای `php bin/seed.php --keys`
+3. قرار دادن کلیدها: یا در `config/provider-keys.local.php` + `php bin/seed.php --keys`، یا از پنل → **لیست سایت‌ها → درج گروهی کلیدها** (مناسب هاست بدون CLI)
 4. تنظیم `.env` تولید (`APP_ENV=production`, `APP_DEBUG=0`, `FORCE_HTTPS=1`)
 5. مجوزها: `storage/` قابل نوشتن، `config/provider-keys.local.php` با مجوز 600
 6. تست دود: صفحه اصلی، ثبت‌نام، چت، `/v1/models` با کلید، تست اتصال هر سرویس‌دهنده
@@ -236,7 +236,7 @@
 ## روش ادامه کار (برای فاز بعدی)
 
 1. `docs/PHASES.md` را باز کنید و فاز جاری را از جدول بردارید.
-2. `php tests/run.php` را اجرا کنید؛ باید ۳۳ تست سبز باشد.
+2. `php tests/run.php` را اجرا کنید؛ باید ۳۴ تست سبز باشد.
 3. تغییر را کوچک و قابل بازبینی نگه دارید؛ اگر به جدول یا تنظیم جدید نیاز است، ابتدا schema و `config/settings.php` را به‌روز کنید.
 4. برای هر رفتار جدید یک تست در `tests/run.php` اضافه کنید (نمونه: `FakeHttpClient`).
 5. اگر ظاهر تغییر کرد: `npm run build` و سپس بررسی موبایل/دسکتاپ.

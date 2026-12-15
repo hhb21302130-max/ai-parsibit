@@ -8,6 +8,7 @@ use App\Http\Request;
 use App\Http\Response;
 use App\Repositories\ProviderKeyRepository;
 use App\Repositories\ProviderRepository;
+use App\Services\BulkKeyImporter;
 use App\Services\Gateway\AdapterFactory;
 use App\Services\ProviderTester;
 use App\Support\Settings;
@@ -35,6 +36,47 @@ final class ProviderController extends Controller
                 'problems' => ProviderKeyRepository::countProblems(),
             ],
         ]);
+    }
+
+    /** فرم درج گروهی کلیدها (جایگزین CLI روی هاست اشتراکی) */
+    public function importForm(Request $request): Response
+    {
+        $providers = ProviderRepository::all();
+        $existing = [];
+        foreach ($providers as $provider) {
+            $existing[(int) $provider['id']] = ProviderKeyRepository::forProvider((int) $provider['id']);
+        }
+
+        return $this->view('panel/providers/import', [
+            'pageTitle' => 'درج گروهی کلیدهای API',
+            'providers' => $providers,
+            'existingKeys' => $existing,
+        ]);
+    }
+
+    /** ثبت همه کلیدهای فرم در یک درخواست */
+    public function importStore(Request $request): Response
+    {
+        $keys = $request->input('keys', []);
+        $accountIds = $request->input('account_ids', []);
+        $keys = is_array($keys) ? $keys : [];
+        $accountIds = is_array($accountIds) ? $accountIds : [];
+
+        $result = BulkKeyImporter::import($keys, $accountIds);
+
+        if ($result['added'] === 0 && $result['skipped'] === 0 && $result['invalid'] === 0) {
+            return $this->error('هیچ کلیدی وارد نشد؛ حداقل یک کلید را در فرم بگذارید.', '/panel/providers/import');
+        }
+
+        $message = 'درج گروهی: ' . fa_digits((string) $result['added']) . ' کلید جدید اضافه شد';
+        if ($result['skipped'] > 0) {
+            $message .= '، ' . fa_digits((string) $result['skipped']) . ' کلید تکراری بود';
+        }
+        if ($result['invalid'] > 0) {
+            $message .= '، ' . fa_digits((string) $result['invalid']) . ' کلید نامعتبر بود';
+        }
+
+        return $this->success($message, '/panel/providers/import');
     }
 
     public function create(Request $request): Response
