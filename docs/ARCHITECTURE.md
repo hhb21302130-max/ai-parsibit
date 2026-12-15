@@ -95,7 +95,7 @@
 | ۲ (اولویت ۴–۶) | Mistral، Cohere، Cloudflare | پشتیبان با کیفیت |
 | ۳ (اولویت ۷+) | Requesty، Kilo، MegaNova، GonkaBroker | مسیر جایگزین/تجمیعی |
 
-اولویت هر مدل **در هر دسته** جداگانه است (`category_models.priority`)؛ عدد کمتر = زودتر انتخاب می‌شود. این یعنی می‌توان `gemini-2.5-flash` را در `parsibit-auto` اول و در `parsibit-smart` سوم گذاشت.
+اولویت هر مدل **در هر دسته** جداگانه است (`category_models.priority`)؛ عدد کمتر = زودتر انتخاب می‌شود. این یعنی می‌توان `gemini-3.8-flash` را در `parsibit-auto` اول و در `parsibit-smart` سوم گذاشت.
 
 ### مدل‌های مجازی
 

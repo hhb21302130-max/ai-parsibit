@@ -71,8 +71,19 @@ class OpenAICompatibleAdapter extends AbstractAdapter
         $choice = $decoded['choices'][0] ?? [];
         $message = $choice['message'] ?? [];
         $content = $this->joinParts($message['content'] ?? '');
-        if ($content === '' && isset($message['reasoning_content'])) {
-            $content = (string) $message['reasoning_content'];
+        $reasoning = '';
+        foreach (['reasoning_content', 'reasoning'] as $field) {
+            if (isset($message[$field]) && is_scalar($message[$field])) {
+                $reasoning = trim((string) $message[$field]);
+                if ($reasoning !== '') {
+                    break;
+                }
+            }
+        }
+        // مدل‌های استدلالی (مثل gpt-oss در Groq) ممکن است content را خالی و
+        // متن را در reasoning برگردانند؛ برای جلوگیری از «پاسخ خالی»، از آن استفاده می‌کنیم.
+        if ($content === '' && $reasoning !== '') {
+            $content = $reasoning;
         }
 
         $usage = $decoded['usage'] ?? [];
@@ -82,6 +93,7 @@ class OpenAICompatibleAdapter extends AbstractAdapter
             promptTokens: (int) ($usage['prompt_tokens'] ?? 0),
             completionTokens: (int) ($usage['completion_tokens'] ?? 0),
             finishReason: (string) ($choice['finish_reason'] ?? 'stop'),
+            reasoning: $reasoning,
         );
     }
 
@@ -93,6 +105,14 @@ class OpenAICompatibleAdapter extends AbstractAdapter
         if (is_array($choice)) {
             $delta = $choice['delta'] ?? [];
             $text = $this->joinParts($delta['content'] ?? '');
+            if ($text === '') {
+                foreach (['reasoning_content', 'reasoning'] as $field) {
+                    if (isset($delta[$field]) && is_scalar($delta[$field]) && trim((string) $delta[$field]) !== '') {
+                        $text = (string) $delta[$field];
+                        break;
+                    }
+                }
+            }
             if ($text !== '') {
                 $events[] = ['type' => 'delta', 'content' => $text];
             }

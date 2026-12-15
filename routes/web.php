@@ -78,6 +78,7 @@ return static function (Router $router): void {
     $router->get('/panel/models', [ModelController::class, 'index'], ['auth', 'admin']);
     $router->get('/panel/models/create', [ModelController::class, 'create'], ['auth', 'admin']);
     $router->post('/panel/models', [ModelController::class, 'store'], ['auth', 'admin', 'csrf']);
+    $router->post('/panel/models/refresh-catalog', [ModelController::class, 'refreshCatalog'], ['auth', 'admin', 'csrf']);
     $router->get('/panel/models/{id}/edit', [ModelController::class, 'edit'], ['auth', 'admin']);
     $router->post('/panel/models/{id}', [ModelController::class, 'update'], ['auth', 'admin', 'csrf']);
     $router->post('/panel/models/{id}/delete', [ModelController::class, 'destroy'], ['auth', 'admin', 'csrf']);

@@ -44,8 +44,18 @@ final class ErrorClassifier
             return self::result('failover', 'key', max(10, $seconds), false, 429, $message, 'rate_limit_error', $daily ? 'daily_quota_exceeded' : 'rate_limit_exceeded');
         }
 
-        if (in_array($status, [401, 402, 403], true)) {
+        if ($status === 401) {
             return self::result('failover', 'key', null, true, 503, $message, 'authentication_error', 'invalid_api_key');
+        }
+
+        // 402/403 اغلب مربوط به اعتبار حساب یا اشتراک است، نه کلید نامعتبر؛
+        // کلید را برای همیشه غیرفعال نمی‌کنیم و فقط چند ساعت استراحت می‌دهیم.
+        if (in_array($status, [402, 403], true)) {
+            if ($status === 403 && !self::looksLikeBilling($lower)) {
+                return self::result('failover', 'key', null, true, 503, $message, 'authentication_error', 'invalid_api_key');
+            }
+            $seconds = (int) Settings::get('cooldown_seconds_daily_quota', '360') * 60;
+            return self::result('failover', 'key', max(600, $seconds), false, 503, $message, 'billing_error', 'billing_or_subscription');
         }
 
         if ($status === 404) {
@@ -75,6 +85,20 @@ final class ErrorClassifier
             }
         }
         return str_contains($message, 'quota') && str_contains($message, 'exceed');
+    }
+
+    private static function looksLikeBilling(string $message): bool
+    {
+        $needles = [
+            'balance', 'billing', 'credit', 'subscription', 'payment', 'insufficient',
+            'quota', 'top up', 'top-up', 'plan', 'اعتبار', 'شارژ', 'اشتراک',
+        ];
+        foreach ($needles as $needle) {
+            if (str_contains($message, $needle)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static function isContextLengthError(string $message): bool

@@ -190,6 +190,57 @@ final class Installer
         ];
     }
 
+    /**
+     * غیرفعال کردن شناسه مدل‌هایی که سرویس‌دهنده بازنشسته کرده است.
+     * @return int تعداد مدل‌هایی که در این اجرا غیرفعال شدند
+     */
+    public static function retireModels(): int
+    {
+        $config = (array) require BASE_PATH . '/config/providers.seed.php';
+        $codes = array_values(array_filter(array_map('strval', (array) ($config['retired_models'] ?? []))));
+        if ($codes === []) {
+            return 0;
+        }
+
+        $placeholders = implode(', ', array_fill(0, count($codes), '?'));
+        $rows = Db::all(
+            "SELECT `id` FROM `models` WHERE `model_code` IN ($placeholders) AND `is_active` = 1",
+            $codes
+        );
+
+        foreach ($rows as $row) {
+            \App\Repositories\ModelRepository::update((int) $row['id'], ['is_active' => 0]);
+        }
+
+        return count($rows);
+    }
+
+    /**
+     * بازیابی سلامت مدل‌های فعال و سرویس‌دهنده‌ها (برای دکمه «رفع خطا و به‌روزرسانی» پنل).
+     * @return int تعداد مدل‌هایی که وضعیت آن‌ها سالم شد
+     */
+    public static function restoreCatalogHealth(): int
+    {
+        $rows = Db::all(
+            "SELECT `id` FROM `models` WHERE `is_active` = 1 AND (`health_status` <> 'healthy' OR `cooldown_until` IS NOT NULL)"
+        );
+
+        foreach ($rows as $row) {
+            \App\Repositories\ModelRepository::markHealthy((int) $row['id']);
+        }
+
+        Db::update('providers', [
+            'health_status' => 'healthy',
+            'cooldown_until' => null,
+            'consecutive_failures' => 0,
+            'last_error_code' => null,
+            'last_error_message' => null,
+            'updated_at' => now_utc(),
+        ], '`is_active` = 1');
+
+        return count($rows);
+    }
+
     /** ثبت کلیدهای موجود در فایل محلی برای یک سرویس‌دهنده */
     public static function seedKeysForProvider(int $providerId, string $slug): int
     {
@@ -266,6 +317,7 @@ final class Installer
         $statements = self::migrate();
         self::seedSettings();
         $catalog = self::seedCatalog($withKeys);
+        $catalog['retired'] = self::retireModels();
         return ['statements' => $statements] + $catalog;
     }
 }

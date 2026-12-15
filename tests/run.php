@@ -31,6 +31,7 @@ use App\Repositories\ProviderKeyRepository;
 use App\Repositories\ProviderRepository;
 use App\Repositories\UsageRepository;
 use App\Repositories\UserRepository;
+use App\Services\Gateway\AdapterFactory;
 use App\Services\Gateway\GatewayService;
 use App\Services\Gateway\Testing\FakeHttpClient;
 use App\Services\ProviderTester;
@@ -224,6 +225,36 @@ test('تبدیل تاریخ شمسی برای تاریخ‌های شناخته�
     check(Jalali::isLeap(1403), 'سال ۱۴۰۳ باید کبیسه باشد');
     check(!Jalali::isLeap(1404), 'سال ۱۴۰۴ کبیسه نیست');
     same('۱۸ آذر ۱۴۰۳', Jalali::formatUtc('2024-12-08 10:00:00', 'j F Y'));
+});
+
+test('کاتالوگ پیش‌فرض مدل‌های جدید را دارد و مدل بازنشسته را غیرفعال می‌کند', function (): void {
+    check(ModelRepository::findByCode('gemini-3.8-flash') !== null, 'مدل جدید Gemini باید در کاتالوگ باشد');
+    check(ModelRepository::findByCode('openai/gpt-oss-120b') !== null, 'مدل جدید Groq باید در کاتالوگ باشد');
+    check(ModelRepository::findByCode('gpt-oss-120b') !== null, 'مدل جدید SambaNova باید در کاتالوگ باشد');
+    check(ModelRepository::findByCode('gemini-2.5-flash') === null, 'مدل بازنشسته نباید در نصب تازه باشد');
+
+    $provider = ProviderRepository::findBySlug('google-ai-studio');
+    check($provider !== null, 'سرویس‌دهنده گوگل پیدا نشد');
+    $oldId = ModelRepository::create([
+        'provider_id' => (int) $provider['id'],
+        'model_code' => 'gemini-2.5-pro',
+        'display_name' => 'Retired Test Model',
+        'is_active' => 1,
+    ]);
+    check(Installer::retireModels() >= 1, 'بازنشسته‌سازی باید حداقل یک مدل را غیرفعال کند');
+    $retired = ModelRepository::find($oldId);
+    same(0, (int) $retired['is_active'], 'مدل بازنشسته باید غیرفعال شود');
+    ModelRepository::delete($oldId);
+});
+
+test('پاسخ فقط-استدلالی (reasoning) خالی محسوب نمی‌شود', function (): void {
+    $adapter = AdapterFactory::make('openai');
+    $result = $adapter->parseResponse(['choices' => [[
+        'message' => ['role' => 'assistant', 'content' => '', 'reasoning' => 'سالم'],
+        'finish_reason' => 'stop',
+    ]]]);
+    check(!$result->isEmpty(), 'پاسخ استدلالی نباید خالی باشد');
+    same('سالم', $result->content);
 });
 
 test('رمزنگاری کلیدها (AES-256-GCM)', function (): void {
@@ -632,7 +663,7 @@ test('دسترسی مستقیم به نام مدل به‌صورت پیش‌فر
     Settings::forgetCache();
 
     $response = apiRequest($token, [
-        'model' => 'gemini-2.5-flash',
+        'model' => 'gemini-3.8-flash',
         'messages' => [['role' => 'user', 'content' => 'سلام']],
     ]);
     same(404, $response->status);
@@ -642,7 +673,7 @@ test('تست اتصال سرویس‌دهنده با FakeHttpClient', function (
     $provider = ProviderRepository::findBySlug('groq');
     check($provider !== null, 'سرویس‌دهنده groq پیدا نشد');
     $fake = new FakeHttpClient();
-    $fake->pushJson(['data' => [['id' => 'llama-3.3-70b-versatile'], ['id' => 'llama-3.1-8b-instant']]]);
+    $fake->pushJson(['data' => [['id' => 'openai/gpt-oss-120b'], ['id' => 'openai/gpt-oss-20b']]]);
 
     $result = ProviderTester::testProvider((int) $provider['id'], $fake);
     check($result['ok'] === true, 'تست باید موفق باشد: ' . $result['message']);
@@ -668,7 +699,7 @@ test('داشبورد مدیریت و صفحات ادمین باز می‌شون�
 
 test('صفحات ویرایش و جزئیات با شناسه واقعی باز می‌شوند', function (): void {
     $provider = ProviderRepository::findBySlug('groq');
-    $model = ModelRepository::findByCode('llama-3.3-70b-versatile');
+    $model = ModelRepository::findByCode('openai/gpt-oss-120b');
     $category = CategoryRepository::findBySlug('parsibit-auto');
     $log = Db::first('SELECT `id` FROM `logs` ORDER BY `id` DESC LIMIT 1');
     $user = UserRepository::findByMobile('09121230000');
@@ -685,6 +716,21 @@ test('صفحات ویرایش و جزئیات با شناسه واقعی باز 
         $response = http('GET', $path);
         same(200, $response->status, $path . ' → ' . mb_substr(strip_tags($response->body), 0, 200));
     }
+});
+
+test('به‌روزرسانی کاتالوگ مدل‌ها از پنل مدیریت', function (): void {
+    Auth::logout();
+    Installer::ensureAdmin('09120000000', 'AdminPass123');
+    $admin = UserRepository::findByMobile('09120000000');
+    check($admin !== null, 'مدیر پیدا نشد');
+    Auth::login($admin, false);
+
+    $response = http('POST', '/panel/models/refresh-catalog', ['_token' => Csrf::token()]);
+    same(302, $response->status, $response->body);
+    contains('/panel/models', (string) $response->headers['Location']);
+
+    $page = http('GET', '/panel/models');
+    contains('کاتالوگ به‌روزرسانی شد', $page->body);
 });
 
 test('صفحات عمومی ورود و ثبت‌نام باز می‌شوند', function (): void {

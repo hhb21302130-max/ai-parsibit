@@ -72,6 +72,9 @@ final class ProviderController extends Controller
         if ($result['skipped'] > 0) {
             $message .= '، ' . fa_digits((string) $result['skipped']) . ' کلید تکراری بود';
         }
+        if ($result['restored'] > 0) {
+            $message .= ' ( ' . fa_digits((string) $result['restored']) . ' کلید غیرفعال دوباره فعال شد)';
+        }
         if ($result['invalid'] > 0) {
             $message .= '، ' . fa_digits((string) $result['invalid']) . ' کلید نامعتبر بود';
         }

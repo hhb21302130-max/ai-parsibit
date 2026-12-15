@@ -17,11 +17,11 @@ final class BulkKeyImporter
     /**
      * @param array<int|string, mixed> $keys       map: provider_id => api key
      * @param array<int|string, mixed> $accountIds map: provider_id => account_id (اختیاری، برای Cloudflare)
-     * @return array{added:int, skipped:int, invalid:int, providers:int, details:list<array{provider:string,status:string,message:string}>}
+     * @return array{added:int, skipped:int, restored:int, invalid:int, providers:int, details:list<array{provider:string,status:string,message:string}>}
      */
     public static function import(array $keys, array $accountIds = []): array
     {
-        $result = ['added' => 0, 'skipped' => 0, 'invalid' => 0, 'providers' => 0, 'details' => []];
+        $result = ['added' => 0, 'skipped' => 0, 'restored' => 0, 'invalid' => 0, 'providers' => 0, 'details' => []];
         $touched = [];
 
         foreach ($keys as $rawProviderId => $rawKey) {
@@ -43,9 +43,26 @@ final class BulkKeyImporter
                 continue;
             }
 
-            if (self::isDuplicate($providerId, $key)) {
+            $duplicate = self::findDuplicate($providerId, $key);
+            if ($duplicate !== null) {
                 $result['skipped']++;
-                $result['details'][] = ['provider' => $name, 'status' => 'skipped', 'message' => 'این کلید از قبل ثبت شده است.'];
+                $wasDisabled = (int) ($duplicate['is_active'] ?? 1) !== 1
+                    || ($duplicate['health_status'] ?? 'healthy') !== ProviderKeyRepository::STATUS_HEALTHY;
+                if ($wasDisabled) {
+                    // اگر همین کلید قبلاً به‌خاطر خطای موقت غیرفعال شده، دوباره فعالش می‌کنیم.
+                    ProviderKeyRepository::update((int) $duplicate['id'], [
+                        'is_active' => 1,
+                        'health_status' => ProviderKeyRepository::STATUS_HEALTHY,
+                        'cooldown_until' => null,
+                        'consecutive_failures' => 0,
+                        'last_error_code' => null,
+                        'last_error_message' => null,
+                    ]);
+                    $result['restored']++;
+                    $result['details'][] = ['provider' => $name, 'status' => 'skipped', 'message' => 'کلید تکراری بود و دوباره فعال شد.'];
+                } else {
+                    $result['details'][] = ['provider' => $name, 'status' => 'skipped', 'message' => 'این کلید از قبل ثبت شده است.'];
+                }
                 continue;
             }
 
@@ -67,16 +84,16 @@ final class BulkKeyImporter
         return $result;
     }
 
-    /** آیا کلیدی با همین اثر انگشت برای این سرویس‌دهنده ثبت شده است؟ */
-    private static function isDuplicate(int $providerId, string $key): bool
+    /** کلید تکراری (با همین اثر انگشت) برای این سرویس‌دهنده را برمی‌گرداند. */
+    private static function findDuplicate(int $providerId, string $key): ?array
     {
         $hint = Str::maskKey($key);
         foreach (ProviderKeyRepository::forProvider($providerId) as $existing) {
             if (hash_equals((string) $existing['key_hint'], $hint)) {
-                return true;
+                return $existing;
             }
         }
-        return false;
+        return null;
     }
 
     /**
