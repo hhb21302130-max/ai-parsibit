@@ -301,6 +301,11 @@ test('صفحه اصلی و سلامت سرویس', function (): void {
     contains('چرا پارسی‌بیت؟', $response->body);
     check(!str_contains($response->body, 'یک api و اتصال به همه مدل های هوش مصنوعی جهان'), 'تیتر قدیمی هیرو نباید باقی بماند');
     contains('مدل فعال', $response->body, 'آمار مدل فعال باید نمایش داده شود');
+    contains('data-hero-marquee', $response->body);
+    contains('pb-marquee-track', $response->body);
+    contains('data-hero-chat', $response->body);
+    contains('data-hero-chat-data', $response->body);
+    check(substr_count($response->body, '"q"') >= 5, 'گفتگوی هیرو باید ۵ پرسش داشته باشد');
     check(!str_contains($response->body, 'تمام تاریخ‌ها شمسی و ساعت‌ها به وقت تهران است'), 'جمله تاریخ فوتر باید حذف شود');
     check(preg_match('/text-gray-[3-9]00/', $response->body) !== 1, 'متن خاکستری نباید در صفحه اصلی باقی بماند');
     contains('© ' . fa_digits((string) Jalali::currentYear()), $response->body, 'سال فوتر باید شمسی باشد');
