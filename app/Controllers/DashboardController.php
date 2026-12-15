@@ -11,7 +11,6 @@ use App\Repositories\LogRepository;
 use App\Repositories\ModelRepository;
 use App\Repositories\ProviderKeyRepository;
 use App\Repositories\ProviderRepository;
-use App\Repositories\UsageRepository;
 use App\Repositories\UserRepository;
 use App\Services\QuotaService;
 use App\Support\Config;
@@ -35,7 +34,7 @@ final class DashboardController extends Controller
             'apiLimit' => QuotaService::limitFor($user, QuotaService::KIND_API),
             'apiUsed' => QuotaService::usedFor($user, QuotaService::KIND_API),
             'recentLogs' => LogRepository::recentForUser((int) $user['id'], 6),
-            'usageDays' => UsageRepository::lastDays((int) $user['id'], 7),
+            'usageDays' => LogRepository::dailyBySourceForUser((int) $user['id'], 7),
             'isAdmin' => $isAdmin,
         ];
 
@@ -59,7 +58,6 @@ final class DashboardController extends Controller
                     'errors_today' => LogRepository::errorCountSince($startOfDay),
                 ],
                 'providers' => ProviderRepository::all(),
-                'dailyCounts' => LogRepository::dailyCounts(7),
                 'topModels' => LogRepository::topModels(7, 5),
             ];
         }

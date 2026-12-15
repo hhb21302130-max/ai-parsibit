@@ -1,6 +1,6 @@
 <?php
 /**
- * پیشخوان کاربری
+ * پیشخوان کاربری — طرح رسمی، ساده و بدون رنگ‌های تزئینی
  * @var array<string, mixed> $currentUser
  * @var string $planTitle
  * @var int|null $chatLimit @var int $chatUsed @var int|null $apiLimit @var int $apiUsed
@@ -14,7 +14,6 @@
 use App\Support\Jalali;
 use App\Support\View;
 
-$user = $currentUser ?? [];
 $chatLimit = $chatLimit ?? null;
 $apiLimit = $apiLimit ?? null;
 $maxDaily = 1;
@@ -23,46 +22,19 @@ foreach ($usageDays as $day) {
 }
 
 $healthLabel = ['healthy' => 'سالم', 'cooldown' => 'در استراحت', 'disabled' => 'غیرفعال'];
-$healthClass = [
-    'healthy' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    'cooldown' => 'bg-amber-50 text-amber-700 border-amber-200',
-    'disabled' => 'bg-rose-50 text-rose-700 border-rose-200',
+$healthDot = [
+    'healthy' => 'bg-emerald-500',
+    'cooldown' => 'bg-amber-500',
+    'disabled' => 'bg-rose-500',
 ];
-$fullName = trim((string) ($user['first_name'] ?? '') . ' ' . (string) ($user['last_name'] ?? ''));
+$chartHeight = 120;
 ?>
 <div class="space-y-6">
-    <section class="overflow-hidden rounded-3xl border border-brand-100 bg-gradient-to-br from-brand-50 via-sky-50 to-emerald-50 p-6 sm:p-8">
-        <div class="flex flex-wrap items-center justify-between gap-6">
-            <div class="min-w-0">
-                <p class="text-xs font-medium text-brand-700">خوش آمدید</p>
-                <h1 class="mt-1 text-xl font-bold text-black sm:text-2xl">
-                    سلام، <?= e($fullName !== '' ? $fullName : 'دوست عزیز') ?> 👋
-                </h1>
-                <p class="mt-2 max-w-xl text-sm leading-7 text-black">
-                    از اینجا گفتگو کن، کلید API بساز و مصرف خودت را ببین.
-                </p>
-                <div class="mt-5 flex flex-wrap gap-2">
-                    <a href="<?= e(url('/panel/chat')) ?>" class="pb-btn-primary text-xs">
-                        <?= View::capture('components/icon', ['name' => 'chat', 'size' => 16]) ?>
-                        شروع چت
-                    </a>
-                    <a href="<?= e(url('/panel/api')) ?>" class="pb-btn-soft text-xs">
-                        <?= View::capture('components/icon', ['name' => 'key', 'size' => 16]) ?>
-                        کلیدهای API
-                    </a>
-                </div>
-            </div>
-            <span class="hidden size-24 place-items-center rounded-3xl bg-white/70 text-brand-500 shadow-sm sm:grid">
-                <?= View::capture('components/icon', ['name' => 'bolt', 'size' => 44]) ?>
-            </span>
-        </div>
-    </section>
-
-    <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <div class="rounded-2xl border border-sky-100 bg-gradient-to-br from-sky-50 to-white p-4">
-            <div class="flex items-center justify-between">
-                <span class="text-xs text-black">سهمیه چت امروز</span>
-                <span class="grid size-8 place-items-center rounded-lg bg-sky-100 text-sky-600"><?= View::capture('components/icon', ['name' => 'chat', 'size' => 16]) ?></span>
+    <section class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div class="pb-card p-4">
+            <div class="flex items-center justify-between gap-2">
+                <span class="pb-stat-label">سهمیه چت امروز</span>
+                <span class="grid size-8 place-items-center rounded-lg bg-gray-50 text-black"><?= View::capture('components/icon', ['name' => 'chat', 'size' => 16]) ?></span>
             </div>
             <p class="mt-3 text-2xl font-semibold text-black">
                 <?= $chatLimit === null ? 'نامحدود' : fa_digits((string) max(0, $chatLimit - $chatUsed)) ?>
@@ -70,10 +42,10 @@ $fullName = trim((string) ($user['first_name'] ?? '') . ' ' . (string) ($user['l
             <p class="mt-1 text-[11px] text-black"><?= $chatLimit === null ? 'بدون محدودیت' : 'از ' . fa_digits((string) $chatLimit) . ' پیام' ?></p>
         </div>
 
-        <div class="rounded-2xl border border-violet-100 bg-gradient-to-br from-violet-50 to-white p-4">
-            <div class="flex items-center justify-between">
-                <span class="text-xs text-black">سهمیه API امروز</span>
-                <span class="grid size-8 place-items-center rounded-lg bg-violet-100 text-violet-600"><?= View::capture('components/icon', ['name' => 'key', 'size' => 16]) ?></span>
+        <div class="pb-card p-4">
+            <div class="flex items-center justify-between gap-2">
+                <span class="pb-stat-label">سهمیه API امروز</span>
+                <span class="grid size-8 place-items-center rounded-lg bg-gray-50 text-black"><?= View::capture('components/icon', ['name' => 'key', 'size' => 16]) ?></span>
             </div>
             <p class="mt-3 text-2xl font-semibold text-black">
                 <?= $apiLimit === null ? 'نامحدود' : fa_digits((string) max(0, $apiLimit - $apiUsed)) ?>
@@ -81,19 +53,19 @@ $fullName = trim((string) ($user['first_name'] ?? '') . ' ' . (string) ($user['l
             <p class="mt-1 text-[11px] text-black"><?= $apiLimit === null ? 'بدون محدودیت' : 'از ' . fa_digits((string) $apiLimit) . ' درخواست' ?></p>
         </div>
 
-        <div class="rounded-2xl border border-amber-100 bg-gradient-to-br from-amber-50 to-white p-4">
-            <div class="flex items-center justify-between">
-                <span class="text-xs text-black">طرح فعلی</span>
-                <span class="grid size-8 place-items-center rounded-lg bg-amber-100 text-amber-600"><?= View::capture('components/icon', ['name' => 'bolt', 'size' => 16]) ?></span>
+        <div class="pb-card p-4">
+            <div class="flex items-center justify-between gap-2">
+                <span class="pb-stat-label">طرح فعلی</span>
+                <span class="grid size-8 place-items-center rounded-lg bg-gray-50 text-black"><?= View::capture('components/icon', ['name' => 'bolt', 'size' => 16]) ?></span>
             </div>
             <p class="mt-3 text-lg font-semibold text-black"><?= e($planTitle) ?></p>
             <p class="mt-1 text-[11px] text-black">اشتراک حساب شما</p>
         </div>
 
-        <div class="rounded-2xl border border-emerald-100 bg-gradient-to-br from-emerald-50 to-white p-4">
-            <div class="flex items-center justify-between">
-                <span class="text-xs text-black">نقش حساب</span>
-                <span class="grid size-8 place-items-center rounded-lg bg-emerald-100 text-emerald-600"><?= View::capture('components/icon', ['name' => 'user', 'size' => 16]) ?></span>
+        <div class="pb-card p-4">
+            <div class="flex items-center justify-between gap-2">
+                <span class="pb-stat-label">نقش حساب</span>
+                <span class="grid size-8 place-items-center rounded-lg bg-gray-50 text-black"><?= View::capture('components/icon', ['name' => 'user', 'size' => 16]) ?></span>
             </div>
             <p class="mt-3 text-lg font-semibold text-black"><?= e($isAdmin ? 'مدیر سیستم' : 'کاربر') ?></p>
             <p class="mt-1 text-[11px] text-black">دسترسی شما به پنل</p>
@@ -109,22 +81,25 @@ $fullName = trim((string) ($user['first_name'] ?? '') . ' ' . (string) ($user['l
                 </div>
                 <div class="flex items-center gap-3 text-[11px] text-black">
                     <span class="inline-flex items-center gap-1"><span class="size-2 rounded-full bg-brand-500"></span> چت</span>
-                    <span class="inline-flex items-center gap-1"><span class="size-2 rounded-full bg-brand-200"></span> API</span>
+                    <span class="inline-flex items-center gap-1"><span class="size-2 rounded-full bg-gray-300"></span> API</span>
                 </div>
             </div>
 
-            <div class="mt-5 flex h-40 items-end justify-between gap-2 rounded-2xl border border-gray-100 bg-gradient-to-b from-gray-50 to-white px-3 py-3">
+            <div class="mt-5 flex items-end justify-between gap-3 border-b border-gray-100 pb-2">
                 <?php foreach ($usageDays as $day): ?>
                     <?php
                     $chat = (int) $day['chat'];
                     $api = (int) $day['api'];
-                    $chatHeight = (int) round(($chat / $maxDaily) * 100);
-                    $apiHeight = (int) round(($api / $maxDaily) * 100);
+                    $chatHeight = $maxDaily > 0 ? (int) round(($chat / $maxDaily) * $chartHeight) : 0;
+                    $apiHeight = $maxDaily > 0 ? (int) round(($api / $maxDaily) * $chartHeight) : 0;
                     ?>
-                    <div class="flex flex-1 flex-col items-center justify-end gap-1">
-                        <div class="flex w-full items-end justify-center gap-0.5">
-                            <span class="w-2.5 rounded-t-full bg-brand-500" style="height: <?= max($chat > 0 ? 4 : 0, $chatHeight) ?>px"></span>
-                            <span class="w-2.5 rounded-t-full bg-brand-200" style="height: <?= max($api > 0 ? 4 : 0, $apiHeight) ?>px"></span>
+                    <div class="flex min-w-0 flex-1 flex-col items-center justify-end gap-2"
+                         data-usage-day="<?= e($day['day']) ?>" data-chat="<?= $chat ?>" data-api="<?= $api ?>">
+                        <div class="flex w-full items-end justify-center gap-1" style="height: <?= $chartHeight ?>px">
+                            <span class="w-2.5 rounded-t bg-brand-500" title="چت: <?= fa_digits((string) $chat) ?>"
+                                  style="height: <?= max($chat > 0 ? 4 : 0, $chatHeight) ?>px"></span>
+                            <span class="w-2.5 rounded-t bg-gray-300" title="API: <?= fa_digits((string) $api) ?>"
+                                  style="height: <?= max($api > 0 ? 4 : 0, $apiHeight) ?>px"></span>
                         </div>
                         <span class="text-[10px] text-black">
                             <?= e(Jalali::formatUtc($day['day'] . ' 12:00:00', 'j')) ?>
@@ -152,7 +127,8 @@ $fullName = trim((string) ($user['first_name'] ?? '') . ' ' . (string) ($user['l
                                     · <?= $log['source'] === 'chat' ? 'چت' : 'API' ?>
                                 </p>
                             </div>
-                            <span class="shrink-0 rounded-full border px-2 py-0.5 text-[10px] <?= $log['status'] === 'success' ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-rose-200 bg-rose-50 text-rose-700' ?>">
+                            <span class="inline-flex shrink-0 items-center gap-1 rounded-full border border-gray-200 bg-white px-2 py-0.5 text-[10px] text-black">
+                                <span class="size-1.5 rounded-full <?= $log['status'] === 'success' ? 'bg-emerald-500' : 'bg-rose-500' ?>"></span>
                                 <?= $log['status'] === 'success' ? 'موفق' : 'خطا' ?>
                             </span>
                         </li>
@@ -170,16 +146,16 @@ $fullName = trim((string) ($user['first_name'] ?? '') . ' ' . (string) ($user['l
             </div>
             <div class="grid gap-3 sm:grid-cols-3 xl:grid-cols-6">
                 <?php foreach ([
-                    ['label' => 'کاربران', 'value' => $stats['users'], 'icon' => 'users', 'tone' => 'border-sky-100 bg-sky-50 text-sky-600'],
-                    ['label' => 'سرویس‌دهنده سالم', 'value' => $stats['healthy_providers'] . ' / ' . $stats['providers'], 'icon' => 'server', 'tone' => 'border-emerald-100 bg-emerald-50 text-emerald-600'],
-                    ['label' => 'کلیدهای API', 'value' => $stats['keys'], 'icon' => 'key', 'tone' => 'border-violet-100 bg-violet-50 text-violet-600'],
-                    ['label' => 'مدل سالم', 'value' => $stats['healthy_models'] . ' / ' . $stats['models'], 'icon' => 'cpu', 'tone' => 'border-amber-100 bg-amber-50 text-amber-600'],
-                    ['label' => 'درخواست امروز', 'value' => $stats['requests_today'], 'icon' => 'chart', 'tone' => 'border-brand-100 bg-brand-50 text-brand-600'],
-                    ['label' => 'خطای امروز', 'value' => $stats['errors_today'], 'icon' => 'warning', 'tone' => 'border-rose-100 bg-rose-50 text-rose-600'],
+                    ['label' => 'کاربران', 'value' => $stats['users'], 'icon' => 'users'],
+                    ['label' => 'سرویس‌دهنده سالم', 'value' => $stats['healthy_providers'] . ' / ' . $stats['providers'], 'icon' => 'server'],
+                    ['label' => 'کلیدهای API', 'value' => $stats['keys'], 'icon' => 'key'],
+                    ['label' => 'مدل سالم', 'value' => $stats['healthy_models'] . ' / ' . $stats['models'], 'icon' => 'cpu'],
+                    ['label' => 'درخواست امروز', 'value' => $stats['requests_today'], 'icon' => 'chart'],
+                    ['label' => 'خطای امروز', 'value' => $stats['errors_today'], 'icon' => 'warning'],
                 ] as $card): ?>
-                    <div class="rounded-2xl border <?= e($card['tone']) ?> p-4">
+                    <div class="pb-card p-4">
                         <div class="flex items-center gap-2">
-                            <span class="grid size-8 place-items-center rounded-lg bg-white/80"><?= View::capture('components/icon', ['name' => $card['icon'], 'size' => 16]) ?></span>
+                            <span class="grid size-8 place-items-center rounded-lg bg-gray-50 text-black"><?= View::capture('components/icon', ['name' => $card['icon'], 'size' => 16]) ?></span>
                             <span class="text-[11px] text-black"><?= e($card['label']) ?></span>
                         </div>
                         <p class="mt-3 text-lg font-semibold text-black"><?= fa_digits((string) $card['value']) ?></p>
@@ -210,7 +186,8 @@ $fullName = trim((string) ($user['first_name'] ?? '') . ' ' . (string) ($user['l
                                 <td class="font-medium text-black"><?= e($provider['name_fa']) ?></td>
                                 <td>
                                     <?php $health = (string) $provider['health_status']; ?>
-                                    <span class="rounded-full border px-2 py-0.5 text-[10px] <?= $healthClass[$health] ?? $healthClass['healthy'] ?>">
+                                    <span class="inline-flex items-center gap-1 rounded-full border border-gray-200 bg-white px-2 py-0.5 text-[10px] text-black">
+                                        <span class="size-1.5 rounded-full <?= $healthDot[$health] ?? $healthDot['healthy'] ?>"></span>
                                         <?= e($healthLabel[$health] ?? $health) ?>
                                     </span>
                                 </td>

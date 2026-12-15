@@ -56,9 +56,7 @@ final class QuotaService
     /** فقط پس از پاسخ موفق فراخوانی می‌شود */
     public static function consume(array $user, string $kind): void
     {
-        if (self::limitFor($user, $kind) === null && ($user['role'] ?? 'user') === 'admin') {
-            return;
-        }
+        // حتی برای مدیر بدون سهمیه هم مصرف را ثبت می‌کنیم تا نمودار پیشخوان خالی نماند.
         UsageRepository::increment((int) $user['id'], $kind);
     }
 

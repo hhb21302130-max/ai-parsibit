@@ -1,6 +1,6 @@
 <?php
 /**
- * API من: کلیدها، راهنمای ساده، مدل‌های مجازی و مستقیم، نمونه کد
+ * API من: کلیدها، مدل‌ها و یک نمونه کد PHP جامع
  * @var array<int, array<string, mixed>> $tokens
  * @var array<int, array<string, mixed>> $categories
  * @var array<int, array<string, mixed>> $directModels
@@ -8,55 +8,211 @@
  * @var int|null $apiLimit
  * @var int $apiUsed
  * @var array<int, array<string, mixed>> $recentLogs
- * @var int|string $maxTokens
  * @var bool $allowDirect
- * @var int $maxInput
  */
 use App\Support\View;
 
 $firstCategory = (string) ($categories[0]['slug'] ?? 'parsibit-auto');
 $firstDirect = (string) ($directModels[0]['model_code'] ?? 'openai/gpt-oss-120b');
-$firstDirectName = (string) ($directModels[0]['display_name_fa'] ?? $firstDirect);
 
-$curl = "curl {$baseUrl}/chat/completions \\\n"
-    . "  -H \"Authorization: Bearer YOUR_API_KEY\" \\\n"
-    . "  -H \"Content-Type: application/json\" \\\n"
-    . "  -d '{\"model\":\"{$firstCategory}\",\"messages\":[{\"role\":\"user\",\"content\":\"سلام!\"}]}'";
+$phpTemplate = <<<'PHP'
+<?php
+declare(strict_types=1);
 
-$directCurl = "curl {$baseUrl}/chat/completions \\\n"
-    . "  -H \"Authorization: Bearer YOUR_API_KEY\" \\\n"
-    . "  -H \"Content-Type: application/json\" \\\n"
-    . "  -d '{\"model\":\"{$firstDirect}\",\"max_tokens\":1024,\"messages\":[{\"role\":\"user\",\"content\":\"یک تابع پایتون برای مرتب‌سازی بنویس\"}]}'";
+/**
+ * نمونهٔ کامل اتصال به API پارسی‌بیت
+ *
+ * مدل آماده: {{VIRTUAL_MODEL}}
+ * مدل مستقیم: {{DIRECT_MODEL}} (اگر دسترسی مستقیم روشن باشد)
+ *
+ * این فایل را در هر سایت PHP که cURL دارد استفاده کن.
+ */
 
-$python = "from openai import OpenAI\n\n"
-    . "client = OpenAI(\n"
-    . "    base_url=\"{$baseUrl}\",\n"
-    . "    api_key=\"YOUR_API_KEY\",\n"
-    . ")\n\n"
-    . "stream = client.chat.completions.create(\n"
-    . "    model=\"{$firstCategory}\",\n"
-    . "    messages=[{\"role\": \"user\", \"content\": \"یک متن کوتاه فارسی بنویس\"}],\n"
-    . "    stream=True,\n"
-    . ")\n\n"
-    . "for chunk in stream:\n"
-    . "    print(chunk.choices[0].delta.content or \"\", end=\"\")";
+const PARSIBIT_BASE_URL = '{{BASE_URL}}';
+const PARSIBIT_API_KEY = 'YOUR_API_KEY';
+
+/**
+ * @param array<string, mixed> $payload
+ * @return array<string, mixed>
+ */
+function parsibitRequest(string $path, array $payload, bool $stream = false, ?callable $onText = null): array
+{
+    $url = rtrim(PARSIBIT_BASE_URL, '/') . $path;
+    $json = json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    if ($json === false) {
+        throw new RuntimeException('ساخت JSON درخواست ناموفق بود.');
+    }
+
+    $ch = curl_init($url);
+    if ($ch === false) {
+        throw new RuntimeException('cURL در دسترس نیست.');
+    }
+
+    $body = '';
+    $streamError = '';
+    $options = [
+        CURLOPT_POST => true,
+        CURLOPT_HTTPHEADER => [
+            'Authorization: Bearer ' . PARSIBIT_API_KEY,
+            'Content-Type: application/json',
+            'Accept: ' . ($stream ? 'text/event-stream' : 'application/json'),
+        ],
+        CURLOPT_POSTFIELDS => $json,
+        CURLOPT_CONNECTTIMEOUT => 15,
+        CURLOPT_TIMEOUT => 180,
+    ];
+
+    if ($stream) {
+        $buffer = '';
+        $options[CURLOPT_RETURNTRANSFER] = false;
+        $options[CURLOPT_WRITEFUNCTION] = static function ($curl, string $chunk) use (&$buffer, &$body, &$streamError, $onText): int {
+            $body .= $chunk;
+            $buffer .= str_replace("\r\n", "\n", $chunk);
+
+            while (($position = strpos($buffer, "\n\n")) !== false) {
+                $block = substr($buffer, 0, $position);
+                $buffer = substr($buffer, $position + 2);
+
+                foreach (explode("\n", $block) as $line) {
+                    $line = trim($line);
+                    if (strpos($line, 'data:') !== 0) {
+                        continue;
+                    }
+                    $data = trim(substr($line, 5));
+                    if ($data === '' || $data === '[DONE]') {
+                        continue;
+                    }
+                    $event = json_decode($data, true);
+                    if (!is_array($event)) {
+                        continue;
+                    }
+                    if (isset($event['error']['message'])) {
+                        $streamError = (string) $event['error']['message'];
+                        return 0;
+                    }
+                    $text = $event['choices'][0]['delta']['content'] ?? '';
+                    if ($text !== '' && $onText !== null) {
+                        $onText((string) $text);
+                    }
+                }
+            }
+
+            return strlen($chunk);
+        };
+    } else {
+        $options[CURLOPT_RETURNTRANSFER] = true;
+    }
+
+    curl_setopt_array($ch, $options);
+    $raw = curl_exec($ch);
+    $status = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+    $curlError = curl_error($ch);
+    curl_close($ch);
+
+    if ($streamError !== '') {
+        throw new RuntimeException('خطای استریم: ' . $streamError);
+    }
+    if ($raw === false) {
+        throw new RuntimeException('خطای اتصال: ' . $curlError);
+    }
+    if (!$stream) {
+        $body = (string) $raw;
+    }
+    if ($status < 200 || $status >= 300) {
+        $decoded = json_decode($body, true);
+        $message = is_array($decoded) && isset($decoded['error']['message'])
+            ? (string) $decoded['error']['message']
+            : strip_tags($body);
+        throw new RuntimeException('HTTP ' . $status . ': ' . $message);
+    }
+    if ($stream) {
+        return ['ok' => true];
+    }
+
+    $decoded = json_decode($body, true);
+    if (!is_array($decoded)) {
+        throw new RuntimeException('پاسخ JSON معتبر نبود.');
+    }
+
+    return $decoded;
+}
+
+/**
+ * @param array<int, array{role: string, content: string}> $messages
+ * @param array<string, mixed> $options
+ * @return array<string, mixed>
+ */
+function parsibitChat(array $messages, string $model = '{{VIRTUAL_MODEL}}', bool $stream = false, ?callable $onText = null, array $options = []): array
+{
+    $payload = array_merge([
+        'model' => $model,
+        'messages' => $messages,
+        'stream' => $stream,
+        'max_tokens' => 1024,
+    ], $options);
+
+    $response = parsibitRequest('/chat/completions', $payload, $stream, $onText);
+    if ($stream) {
+        return $response;
+    }
+
+    return [
+        'content' => (string) ($response['choices'][0]['message']['content'] ?? ''),
+        'usage' => (array) ($response['usage'] ?? []),
+        'provider' => $response['provider'] ?? null,
+    ];
+}
+
+// ۱) مدل آماده: خودش بین مدل‌های سالم انتخاب می‌کند
+$answer = parsibitChat([
+    ['role' => 'system', 'content' => 'کوتاه و فارسی پاسخ بده.'],
+    ['role' => 'user', 'content' => 'سلام! خودت را معرفی کن.'],
+]);
+echo $answer['content'] . PHP_EOL;
+
+// ۲) مدل مستقیم: فقط وقتی دسترسی مستقیم روشن باشد
+try {
+    $direct = parsibitChat(
+        [['role' => 'user', 'content' => 'یک تابع PHP برای جمع دو عدد بنویس.']],
+        '{{DIRECT_MODEL}}',
+        false,
+        null,
+        ['max_tokens' => 512, 'temperature' => 0.3]
+    );
+    echo $direct['content'] . PHP_EOL;
+} catch (RuntimeException $error) {
+    echo 'مدل مستقیم در دسترس نبود: ' . $error->getMessage() . PHP_EOL;
+}
+
+// ۳) پاسخ استریم: متن به‌محض رسیدن چاپ می‌شود
+parsibitChat(
+    [['role' => 'user', 'content' => 'یک شعر کوتاه فارسی بنویس.']],
+    '{{VIRTUAL_MODEL}}',
+    true,
+    static function (string $text): void {
+        echo $text;
+        @flush();
+    }
+);
+PHP;
+
+$phpSample = str_replace(
+    ['{{BASE_URL}}', '{{VIRTUAL_MODEL}}', '{{DIRECT_MODEL}}'],
+    [$baseUrl, $firstCategory, $firstDirect],
+    $phpTemplate
+);
 ?>
 <div class="space-y-5">
     <div class="flex flex-wrap items-end justify-between gap-3">
         <div>
             <h1 class="text-lg font-semibold text-black">API من</h1>
-            <p class="mt-1 text-xs text-black">
-                یک کلید بگیر، آدرس را در برنامه‌ات بگذار و پیام بفرست. همین.
-            </p>
+            <p class="mt-1 text-xs leading-6 text-black">یک کلید، یک آدرس و یک نمونه کد PHP برای اتصال از هر سایت.</p>
         </div>
-        <div class="flex gap-2">
-            <a href="#tokens" class="pb-btn-ghost !py-2 text-xs">کلیدهای من</a>
-            <a href="#samples" class="pb-btn-primary !py-2 text-xs">شروع سریع</a>
-        </div>
+        <a href="#tokens" class="pb-btn-ghost !py-2 text-xs">کلیدهای من</a>
     </div>
 
-    <div class="grid gap-4 sm:grid-cols-3">
-        <div class="pb-stat sm:col-span-2">
+    <div class="grid gap-4 sm:grid-cols-[1.4fr_0.6fr]">
+        <div class="pb-stat">
             <span class="pb-stat-label">آدرس پایه (Base URL)</span>
             <div class="mt-1 flex items-center gap-2">
                 <code dir="ltr" class="min-w-0 flex-1 overflow-x-auto text-left text-sm text-black"><?= e($baseUrl) ?></code>
@@ -64,7 +220,7 @@ $python = "from openai import OpenAI\n\n"
                     <?= View::capture('components/icon', ['name' => 'copy', 'size' => 15]) ?>
                 </button>
             </div>
-            <span class="mt-1 text-[11px] text-black">سازگار با OpenAI SDK · خروجی JSON · استریم اختیاری</span>
+            <p class="mt-1 text-[10px] text-black">مسیر چت: <code dir="ltr" class="text-brand-700">/v1/chat/completions</code></p>
         </div>
         <div class="pb-stat">
             <span class="pb-stat-label">سهمیه API امروز</span>
@@ -75,27 +231,11 @@ $python = "from openai import OpenAI\n\n"
         </div>
     </div>
 
-    <section class="grid gap-3 sm:grid-cols-3">
-        <?php foreach ([
-            ['۱', 'کلید بساز', 'یک کلید با نام دلخواه بساز؛ بعداً هم می‌توانی ببینی‌اش.'],
-            ['۲', 'آدرس را بگذار', 'Base URL را در OpenAI SDK یا ابزارت وارد کن.'],
-            ['۳', 'مدل را انتخاب کن', 'یک مدل آماده یا کد مدل واقعی بفرست و پاسخ بگیر.'],
-        ] as $step): ?>
-            <div class="pb-card flex gap-3 p-4">
-                <span class="grid size-7 shrink-0 place-items-center rounded-full bg-brand-50 text-xs font-semibold text-brand-700"><?= $step[0] ?></span>
-                <div>
-                    <p class="text-xs font-semibold text-black"><?= e($step[1]) ?></p>
-                    <p class="mt-1 text-[11px] leading-5 text-black"><?= e($step[2]) ?></p>
-                </div>
-            </div>
-        <?php endforeach; ?>
-    </section>
-
     <section id="tokens" class="pb-card scroll-mt-24">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 px-5 py-4">
             <div>
                 <h2 class="text-sm font-semibold text-black">کلیدهای API من</h2>
-                <p class="mt-0.5 text-[11px] text-black">هر کلید را با آیکن چشم نمایش بده یا کپی کن.</p>
+                <p class="mt-0.5 text-[11px] text-black">با آیکن چشم نمایش بده یا کپی کن.</p>
             </div>
             <span class="text-[11px] text-black">حداکثر ۵ کلید فعال</span>
         </div>
@@ -113,7 +253,7 @@ $python = "from openai import OpenAI\n\n"
                 </thead>
                 <tbody>
                 <?php if ($tokens === []): ?>
-                    <tr><td colspan="5" class="py-8 text-center text-xs text-black">هنوز کلیدی نساخته‌ای. از فرم پایین شروع کن.</td></tr>
+                    <tr><td colspan="5" class="py-8 text-center text-xs text-black">هنوز کلیدی نساخته‌ای.</td></tr>
                 <?php endif; ?>
                 <?php foreach ($tokens as $token): ?>
                     <?php
@@ -175,115 +315,67 @@ $python = "from openai import OpenAI\n\n"
         </form>
     </section>
 
-    <section id="models" class="grid gap-5 scroll-mt-24 lg:grid-cols-2">
-        <div class="pb-card p-5">
-            <div class="flex items-start justify-between gap-2">
-                <div>
-                    <h2 class="text-sm font-semibold text-black">مدل‌های آماده پارسی‌بیت</h2>
-                    <p class="mt-1 text-[11px] leading-6 text-black">
-                        این‌ها «مدل مجازی» هستند؛ خودشان بین مدل‌های سالم پشت سر هم تلاش می‌کنند. در فیلد model همین شناسه‌ها را بفرست.
-                    </p>
-                </div>
-                <span class="pb-chip-brand text-[10px]">پیشنهادی</span>
+    <section id="models" class="pb-card p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+                <h2 class="text-sm font-semibold text-black">مدل‌ها</h2>
+                <p class="mt-1 text-[11px] leading-6 text-black">در فیلد <code dir="ltr" class="text-brand-700">model</code> یکی از شناسه‌های زیر را بگذار.</p>
             </div>
-            <div class="mt-4 grid gap-2 sm:grid-cols-2">
-                <?php foreach ($categories as $category): ?>
-                    <div class="rounded-xl border border-gray-100 p-3">
-                        <code dir="ltr" class="text-[11px] text-brand-700"><?= e($category['slug']) ?></code>
-                        <p class="mt-1 text-xs text-black"><?= e($category['name_fa']) ?></p>
-                        <p class="mt-0.5 text-[10px] text-black"><?= fa_digits((string) count($category['models'])) ?> مدل</p>
-                    </div>
-                <?php endforeach; ?>
-            </div>
+            <span class="rounded-full border px-2 py-0.5 text-[10px] <?= $allowDirect ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-gray-200 bg-gray-50 text-black' ?>">
+                <?= $allowDirect ? 'دسترسی مستقیم فعال' : 'دسترسی مستقیم خاموش' ?>
+            </span>
         </div>
 
-        <div class="pb-card p-5">
-            <div class="flex items-start justify-between gap-2">
-                <div>
-                    <h2 class="text-sm font-semibold text-black">مدل‌های مستقیم</h2>
-                    <p class="mt-1 text-[11px] leading-6 text-black">
-                        اگر لازم داری دقیقاً یک مدل مشخص را صدا بزنی، کد واقعی مدل را در فیلد model بگذار.
-                    </p>
-                </div>
-                <span class="rounded-full px-2 py-0.5 text-[10px] <?= $allowDirect ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700' ?>">
-                    <?= $allowDirect ? 'فعال' : 'خاموش' ?>
-                </span>
-            </div>
-
-            <?php if ($allowDirect): ?>
-                <div class="mt-3 flex max-h-40 flex-wrap gap-1.5 overflow-y-auto">
-                    <?php foreach ($directModels as $model): ?>
-                        <code dir="ltr" class="rounded-lg border border-gray-200 bg-gray-50 px-2 py-1 text-[10px] text-black"
-                              title="<?= e($model['provider_name']) ?>"><?= e($model['model_code']) ?></code>
+        <div class="mt-4 grid gap-4 sm:grid-cols-2">
+            <div>
+                <p class="text-[11px] font-medium text-black">مدل‌های آماده پارسی‌بیت</p>
+                <div class="mt-2 flex flex-wrap gap-1.5">
+                    <?php foreach ($categories as $category): ?>
+                        <span class="rounded-lg border border-gray-200 bg-gray-50 px-2 py-1 text-[10px] text-black">
+                            <bdi dir="ltr" class="text-brand-700"><?= e($category['slug']) ?></bdi>
+                            <span class="text-black"> · <?= e($category['name_fa']) ?></span>
+                        </span>
                     <?php endforeach; ?>
                 </div>
-                <p class="mt-3 text-[10px] leading-5 text-black">
-                    نمونه: <code dir="ltr" class="text-brand-700">model="<?= e($firstDirect) ?>"</code> — این مدل: <?= e($firstDirectName) ?>
-                </p>
-            <?php else: ?>
-                <div class="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-[11px] leading-6 text-amber-800">
-                    الان فقط مدل‌های مجازی در دسترس کاربران هستند. برای فعال‌کردن مدل‌های مستقیم، مدیر باید در تنظیمات
-                    «اجازه فراخوانی مستقیم نام مدل واقعی» را روشن کند.
-                    <?php if (is_admin()): ?>
-                        <a href="<?= e(url('/panel/settings')) ?>" class="mt-1 block font-medium text-amber-900 underline">رفتن به تنظیمات</a>
-                    <?php endif; ?>
-                </div>
-            <?php endif; ?>
+            </div>
+            <div>
+                <p class="text-[11px] font-medium text-black">مدل‌های مستقیم</p>
+                <?php if ($allowDirect): ?>
+                    <div class="mt-2 flex max-h-32 flex-wrap gap-1.5 overflow-y-auto">
+                        <?php foreach ($directModels as $model): ?>
+                            <code dir="ltr" class="rounded-lg border border-gray-200 bg-white px-2 py-1 text-[10px] text-black"
+                                  title="<?= e($model['provider_name']) ?>"><?= e($model['model_code']) ?></code>
+                        <?php endforeach; ?>
+                    </div>
+                <?php else: ?>
+                    <p class="mt-2 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-[11px] leading-6 text-black">
+                        دسترسی مستقیم خاموش است. برای استفاده از کد واقعی مدل، مدیر باید آن را در تنظیمات روشن کند.
+                    </p>
+                <?php endif; ?>
+            </div>
         </div>
     </section>
 
-    <section id="samples" class="grid gap-5 scroll-mt-24 lg:grid-cols-2">
-        <div class="pb-card overflow-hidden">
-            <div class="flex items-center justify-between border-b border-gray-100 px-5 py-4">
+    <section id="sample" class="scroll-mt-24">
+        <details class="pb-card overflow-hidden" data-php-sample>
+            <summary class="flex cursor-pointer flex-wrap items-center justify-between gap-3 px-5 py-4">
                 <div>
-                    <h2 class="text-sm font-semibold text-black">نمونه cURL</h2>
-                    <p class="mt-0.5 text-[10px] text-black">یک درخواست ساده با مدل مجازی</p>
+                    <h2 class="text-sm font-semibold text-black">نمونه کد PHP جامع</h2>
+                    <p class="mt-1 text-[11px] text-black">مدل آماده، مدل مستقیم و پاسخ استریم — آماده برای هر سایت PHP.</p>
                 </div>
-                <button type="button" class="pb-icon-btn" data-copy-target="curl-sample" title="کپی نمونه" aria-label="کپی نمونه">
-                    <?= View::capture('components/icon', ['name' => 'copy', 'size' => 15]) ?>
-                </button>
-            </div>
-            <pre dir="ltr" class="overflow-x-auto px-4 py-4 text-left text-[11px] leading-6 text-black"><code id="curl-sample"><?= e($curl) ?></code></pre>
-        </div>
-
-        <div class="pb-card overflow-hidden">
-            <div class="flex items-center justify-between border-b border-gray-100 px-5 py-4">
-                <div>
-                    <h2 class="text-sm font-semibold text-black">نمونه Python با استریم</h2>
-                    <p class="mt-0.5 text-[10px] text-black">پاسخ کلمه‌به‌کلمه؛ مناسب چت</p>
+                <span class="pb-btn-soft !px-3 !py-1.5 text-[10px]">باز کردن کد</span>
+            </summary>
+            <div class="border-t border-gray-100 p-4">
+                <div class="mb-2 flex justify-end">
+                    <button type="button" class="pb-btn-ghost !px-3 !py-1.5 text-[10px]" data-copy-target="php-sample">
+                        <?= View::capture('components/icon', ['name' => 'copy', 'size' => 14]) ?>
+                        کپی کد
+                    </button>
                 </div>
-                <button type="button" class="pb-icon-btn" data-copy-target="python-sample" title="کپی نمونه" aria-label="کپی نمونه">
-                    <?= View::capture('components/icon', ['name' => 'copy', 'size' => 15]) ?>
-                </button>
+                <pre dir="ltr" class="max-h-[32rem] overflow-auto rounded-xl border border-gray-200 bg-gray-50 p-4 text-left text-[11px] leading-6 text-black"><code id="php-sample"><?= e($phpSample) ?></code></pre>
             </div>
-            <pre dir="ltr" class="max-h-72 overflow-auto px-4 py-4 text-left text-[11px] leading-6 text-black"><code id="python-sample"><?= e($python) ?></code></pre>
-        </div>
+        </details>
     </section>
-
-    <?php if ($allowDirect): ?>
-        <section class="pb-card overflow-hidden">
-            <div class="flex items-center justify-between border-b border-gray-100 px-5 py-4">
-                <div>
-                    <h2 class="text-sm font-semibold text-black">نمونه فراخوانی مستقیم</h2>
-                    <p class="mt-0.5 text-[10px] text-black">همان API، فقط با کد واقعی مدل</p>
-                </div>
-                <button type="button" class="pb-icon-btn" data-copy-target="direct-sample" title="کپی نمونه" aria-label="کپی نمونه">
-                    <?= View::capture('components/icon', ['name' => 'copy', 'size' => 15]) ?>
-                </button>
-            </div>
-            <pre dir="ltr" class="overflow-x-auto px-4 py-4 text-left text-[11px] leading-6 text-black"><code id="direct-sample"><?= e($directCurl) ?></code></pre>
-        </section>
-    <?php endif; ?>
-
-    <details class="pb-card p-4">
-        <summary class="cursor-pointer text-xs font-medium text-black">نکته‌های ساده و محدودیت‌ها</summary>
-        <div class="mt-3 space-y-1.5 text-[11px] leading-6 text-black">
-            <p>هر پیام ورودی حداکثر <?= fa_digits((string) $maxInput) ?> کاراکتر و خروجی هر پاسخ حداکثر <?= fa_digits((string) $maxTokens) ?> توکن است.</p>
-            <p>سهمیه فقط وقتی کم می‌شود که پاسخ موفق برگردد؛ خطای سرویس‌دهنده سهمیه را مصرف نمی‌کند.</p>
-            <p>اگر یک مدل خطا بدهد، سیستم در صورت اجازه روی مدل بعدی همان دسته تلاش می‌کند.</p>
-            <p>پاسخ‌ها ممکن است ناقص یا دارای خطا باشند؛ برای کارهای مهم خروجی را بررسی کن.</p>
-        </div>
-    </details>
 
     <details class="pb-card p-4">
         <summary class="cursor-pointer text-xs font-medium text-black">آخرین درخواست‌های API</summary>
@@ -307,7 +399,8 @@ $python = "from openai import OpenAI\n\n"
                         <td class="whitespace-nowrap text-xs text-black"><?= e(jdatetime((string) $log['created_at'])) ?></td>
                         <td><code dir="ltr" class="text-[11px] text-black"><?= e((string) $log['model_code']) ?></code></td>
                         <td>
-                            <span class="rounded-full border px-2 py-0.5 text-[10px] <?= $log['status'] === 'success' ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-rose-200 bg-rose-50 text-rose-700' ?>">
+                            <span class="inline-flex items-center gap-1 rounded-full border border-gray-200 bg-white px-2 py-0.5 text-[10px] text-black">
+                                <span class="size-1.5 rounded-full <?= $log['status'] === 'success' ? 'bg-emerald-500' : 'bg-rose-500' ?>"></span>
                                 <?= $log['status'] === 'success' ? 'موفق' : 'خطا' ?>
                             </span>
                         </td>

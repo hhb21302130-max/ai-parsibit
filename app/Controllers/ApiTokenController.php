@@ -28,7 +28,9 @@ final class ApiTokenController extends Controller
 
         $directModels = array_values(array_filter(
             ModelRepository::allWithProvider(),
-            static fn (array $model): bool => (int) $model['is_active'] === 1 && (int) $model['is_direct'] === 1
+            static fn (array $model): bool => (int) $model['is_active'] === 1
+                && (int) $model['is_direct'] === 1
+                && (int) ($model['provider_active'] ?? 1) === 1
         ));
 
         return $this->view('panel/api', [
@@ -39,8 +41,6 @@ final class ApiTokenController extends Controller
             'apiLimit' => QuotaService::limitFor($user, QuotaService::KIND_API),
             'apiUsed' => QuotaService::usedFor($user, QuotaService::KIND_API),
             'recentLogs' => LogRepository::paginate(['user_id' => (int) $user['id'], 'source' => 'api'], 1, 5)['items'],
-            'maxTokens' => Settings::int('max_output_tokens', 2048),
-            'maxInput' => Settings::int('max_input_chars', 8000),
             'allowDirect' => Settings::bool('allow_direct_model_access', false),
             'directModels' => $directModels,
         ]);

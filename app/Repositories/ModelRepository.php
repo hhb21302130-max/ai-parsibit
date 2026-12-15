@@ -14,7 +14,8 @@ final class ModelRepository
     public static function allWithProvider(): array
     {
         return Db::all(
-            'SELECT m.*, p.`name_fa` AS `provider_name`, p.`slug` AS `provider_slug`, p.`driver_type`
+            'SELECT m.*, p.`name_fa` AS `provider_name`, p.`slug` AS `provider_slug`,
+                    p.`driver_type`, p.`is_active` AS `provider_active`
              FROM `models` m JOIN `providers` p ON p.`id` = m.`provider_id`
              ORDER BY p.`sort_order` ASC, m.`id` ASC'
         );

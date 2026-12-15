@@ -144,6 +144,60 @@ final class LogRepository
         );
     }
 
+    /**
+     * مصرف روزانه یک کاربر به تفکیک چت/API برای نمودار پیشخوان.
+     * مبنای روز، نیمه‌شب منطقه زمانی برنامه است و داده از لاگ واقعی خوانده می‌شود.
+     *
+     * @return array<int, array{day:string, chat:int, api:int}>
+     */
+    public static function dailyBySourceForUser(int $userId, int $days = 7): array
+    {
+        $days = max(1, $days);
+        $timezone = new \DateTimeZone((string) config('app.timezone', 'Asia/Tehran'));
+        $start = (new \DateTimeImmutable('now', $timezone))
+            ->modify('-' . ($days - 1) . ' days')
+            ->setTime(0, 0, 0);
+        $startUtc = $start->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d H:i:s');
+
+        $rows = Db::all(
+            'SELECT `source`, `created_at` FROM `logs`
+             WHERE `user_id` = ? AND `created_at` >= ?',
+            [$userId, $startUtc]
+        );
+
+        $map = [];
+        foreach ($rows as $row) {
+            try {
+                $created = (new \DateTimeImmutable((string) $row['created_at'], new \DateTimeZone('UTC')))
+                    ->setTimezone($timezone);
+            } catch (\Exception) {
+                continue;
+            }
+            $day = $created->format('Y-m-d');
+            $source = (string) ($row['source'] ?? 'api');
+            if (!isset($map[$day])) {
+                $map[$day] = ['chat' => 0, 'api' => 0];
+            }
+            if ($source === 'chat') {
+                $map[$day]['chat']++;
+            } else {
+                $map[$day]['api']++;
+            }
+        }
+
+        $result = [];
+        for ($i = 0; $i < $days; $i++) {
+            $day = $start->modify('+' . $i . ' days')->format('Y-m-d');
+            $result[] = [
+                'day' => $day,
+                'chat' => (int) ($map[$day]['chat'] ?? 0),
+                'api' => (int) ($map[$day]['api'] ?? 0),
+            ];
+        }
+
+        return $result;
+    }
+
     /** @return array<int, array<string, mixed>> */
     public static function dailyCounts(int $days = 7): array
     {
