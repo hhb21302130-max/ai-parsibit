@@ -65,7 +65,7 @@ $heroChat = [
                 </span>
                 <h1 class="mt-5 text-3xl font-bold leading-tight text-black sm:text-4xl lg:text-5xl">
                     یک کلید،
-                    <span class="bg-gradient-to-l from-brand-600 via-brand-500 to-sky-400 bg-clip-text text-transparent">همه مدل‌های هوش مصنوعی</span>
+                    <span class="bg-gradient-to-l from-pink-600 via-pink-500 to-rose-400 bg-clip-text text-transparent">همه مدل‌های هوش مصنوعی</span>
                 </h1>
                 <p class="mt-5 max-w-xl text-base leading-8 text-black">
                     بدون فیلتر، بدون کارت بانکی و بدون پیچیدگی. داخل پنل چت کن یا با یک کلید ساده،
